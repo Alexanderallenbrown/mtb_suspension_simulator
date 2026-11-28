@@ -1,0 +1,3055 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TR11 // BoXXer & Vivid Suspension Telemetry Studio (Modular + BYB)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            telemetry: {
+              bg: '#090d16',
+              panel: '#111827',
+              card: '#161f33',
+              border: '#243049',
+              front: '#22d3ee',
+              rear: '#f97316',
+              bybFront: '#10b981',
+              bybRear: '#f8fafc',
+              accent: '#10b981',
+              warn: '#f59e0b',
+              danger: '#ef4444'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      margin-top: -6px;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .slider-front::-webkit-slider-thumb { background: #22d3ee; border: 2px solid #cffafe; }
+    .slider-rear::-webkit-slider-thumb { background: #f97316; border: 2px solid #ffedd5; }
+    .slider-neutral::-webkit-slider-thumb { background: #10b981; border: 2px solid #d1fae5; }
+    .canvas-card {
+      background: linear-gradient(180deg, #111827 0%, #0d1322 100%);
+      border: 1px solid #243049;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+    .btn-control {
+      transition: all 0.15s ease;
+    }
+    .btn-control:active {
+      transform: translateY(1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Telemetry Header -->
+  <header class="sticky top-0 z-30 bg-[#0b101d]/95 backdrop-blur border-b border-telemetry-border px-4 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-orange-500/20 border border-cyan-500/40 flex items-center justify-center">
+          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="5.5" cy="17.5" r="3.5"/>
+            <circle cx="18.5" cy="17.5" r="3.5"/>
+            <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">TRANSITION TR11 // SUSPENSION TELEMETRY STUDIO</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              1000 Hz MODULAR SOLVER
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">BoXXer Charger 3 Air Fork &bull; Vivid Air 250&times;75mm &bull; Horst-Link 4-Bar &bull; BYB Dynamic Balance</p>
+        </div>
+      </div>
+
+      <!-- Presets & Simulation Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="hidden xl:flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 mr-1">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 px-2">Tune:</span>
+          <button data-preset="balanced" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-white hover:bg-slate-700">DH Race</button>
+          <button data-preset="plush" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800">Plush / Wet</button>
+          <button data-preset="firm" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800">Big Hit</button>
+          <button data-preset="noseHeavy" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800">Fork Dive</button>
+        </div>
+
+        <button id="btnPlayPause" class="btn-control px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20">
+          <span id="playIcon">&#9646;&#9646;</span>
+          <span id="playText">Pause</span>
+        </button>
+
+        <button id="btnDropTest" class="btn-control px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
+          <span>&#8595;</span> Drop Test (0.6m)
+        </button>
+
+        <button id="btnClearTelemetry" class="btn-control px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200">
+          Clear Data
+        </button>
+
+        <button id="btnResetBike" class="btn-control px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200">
+          Reset Pose
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Vertical Layout -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex flex-col gap-4">
+
+    <!-- SECTION 1: 2D SIMULATION VIEWPORT + TERRAIN CONTROLS -->
+    <section class="canvas-card overflow-hidden flex flex-col">
+      <div class="px-4 py-2.5 border-b border-telemetry-border flex flex-wrap items-center justify-between gap-2 bg-[#111827]">
+        <div class="flex items-center gap-3">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">1. 2D Kinematic &amp; Dynamic Simulation Viewport</h2>
+          <span id="airborneBadge" class="invisible px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            AIRBORNE // ZERO TIRE CONTACT
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkVectors" type="checkbox" checked class="rounded bg-slate-800 border-slate-600 text-cyan-400 focus:ring-0">
+            <span>Forces &amp; CGs</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkLinkage" type="checkbox" checked class="rounded bg-slate-800 border-slate-600 text-orange-400 focus:ring-0">
+            <span>4-Bar Pivots</span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <span>Zoom:</span>
+            <input id="zoomSlider" type="range" min="150" max="320" value="235" class="w-20 slider-neutral">
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Physics Canvas -->
+      <div class="relative w-full h-[340px] sm:h-[410px] bg-[#070b14]">
+        <canvas id="simCanvas" class="w-full h-full block"></canvas>
+
+        <!-- HUD Top-Left Readouts -->
+        <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none">
+          <div class="px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800/90 text-[11px] font-mono flex items-center gap-3">
+            <span class="text-slate-400">SPEED:</span>
+            <span id="hudSpeed" class="text-white font-semibold">8.0 m/s (28.8 km/h)</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800/90 text-[11px] font-mono flex items-center gap-3">
+            <span class="text-slate-400">WEIGHT DIST:</span>
+            <span id="hudWeightDist" class="text-amber-300 font-semibold">41.5% F / 58.5% R</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800/90 text-[11px] font-mono flex items-center gap-3">
+            <span class="text-slate-400">PITCH / LR:</span>
+            <span id="hudPitchLr" class="text-slate-200 font-semibold">+0.0&deg; // 2.86:1</span>
+          </div>
+        </div>
+
+        <!-- HUD Top-Right Travel Bars -->
+        <div class="absolute top-3 right-3 flex gap-2 pointer-events-none">
+          <div class="px-2.5 py-2 rounded-lg bg-slate-950/85 border border-cyan-500/30 flex flex-col items-center w-16">
+            <span class="text-[10px] font-mono font-bold text-cyan-400">FORK</span>
+            <div class="w-2.5 h-24 bg-slate-900 rounded-full overflow-hidden my-1 border border-slate-800 flex flex-col justify-start">
+              <div id="hudForkBar" class="w-full bg-cyan-400" style="height: 20%"></div>
+            </div>
+            <span id="hudForkPct" class="text-[11px] font-mono text-white font-semibold">20%</span>
+          </div>
+          <div class="px-2.5 py-2 rounded-lg bg-slate-950/85 border border-orange-500/30 flex flex-col items-center w-16">
+            <span class="text-[10px] font-mono font-bold text-orange-400">REAR</span>
+            <div class="w-2.5 h-24 bg-slate-900 rounded-full overflow-hidden my-1 border border-slate-800 flex flex-col justify-start">
+              <div id="hudRearBar" class="w-full bg-orange-400" style="height: 28%"></div>
+            </div>
+            <span id="hudRearPct" class="text-[11px] font-mono text-white font-semibold">28%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Terrain & Speed Control Strip -->
+      <div class="p-3 bg-[#0f1626] border-t border-telemetry-border grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+        <div class="lg:col-span-5 flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-mono uppercase text-slate-400 mr-1">Terrain:</span>
+          <button data-terrain="rough" class="terrain-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-500 text-slate-950">Rock Garden</button>
+          <button data-terrain="sine" class="terrain-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Sine Whoops</button>
+          <button data-terrain="steps" class="terrain-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Steps/Ledges</button>
+          <button data-terrain="tabletop" class="terrain-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Tabletop Jump</button>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">Ground Speed</span>
+              <span id="valSpeed" class="font-mono font-semibold text-emerald-400">8.0 m/s</span>
+            </div>
+            <input id="inSpeed" type="range" min="1.0" max="18.0" step="0.5" value="8.0" class="w-full slider-neutral">
+          </div>
+          <div class="bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">Bump Amplitude</span>
+              <span id="valAmp" class="font-mono font-semibold text-amber-300">85 mm</span>
+            </div>
+            <input id="inAmp" type="range" min="15" max="240" step="5" value="85" class="w-full slider-rear">
+          </div>
+          <div class="bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">Wavelength / Spacing</span>
+              <span id="valWave" class="font-mono font-semibold text-amber-300">1.8 m</span>
+            </div>
+            <input id="inWave" type="range" min="0.6" max="5.0" step="0.1" value="1.8" class="w-full slider-rear">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: BIKE SETTINGS DIRECTLY UNDER VISUALIZATION -->
+    <section id="bike-settings-panel" class="canvas-card p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-telemetry-border">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-cyan-400"></span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-white">2. Bike &amp; Suspension Setup Parameters</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 px-2">Tune Presets:</span>
+          <button data-preset="balanced" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-white hover:bg-slate-700">DH Race</button>
+          <button data-preset="plush" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800">Plush / Wet</button>
+          <button data-preset="firm" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800">Big Hit</button>
+          <button data-preset="noseHeavy" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800">Fork Dive</button>
+        </div>
+      </div>
+
+      <!-- Top 50/50 Split: Front Fork & Rear Shock -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <!-- Front Fork: RockShox BoXXer -->
+        <div class="bg-[#0d1322] p-3.5 rounded-xl border border-cyan-500/25">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Front: RockShox BoXXer</h3>
+              <p class="text-[11px] text-slate-400">200mm DebonAir+ // Charger 3 RC2</p>
+            </div>
+            <span id="badgeFrontSag" class="px-2 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 font-mono text-[11px] text-cyan-300">
+              Static Sag: 20.0%
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 mb-3">
+            <label for="inFrontPsi" class="text-xs font-medium text-slate-300">Main Air Pressure</label>
+            <div class="flex items-center gap-1.5">
+              <input id="inFrontPsi" type="number" min="40" max="220" step="1" value="96"
+                     class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-500/40 text-right font-mono text-sm font-semibold text-cyan-300 focus:outline-none focus:border-cyan-400">
+              <span class="text-xs font-mono text-slate-400">PSI</span>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Low-Speed Compression (LSC)</span>
+                <span id="valFrontLsc" class="font-mono text-cyan-300">8 / 18 clicks</span>
+              </div>
+              <input id="inFrontLsc" type="range" min="1" max="18" step="1" value="8" class="w-full slider-front">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">High-Speed Compression (HSC)</span>
+                <span id="valFrontHsc" class="font-mono text-cyan-300">3 / 5 clicks</span>
+              </div>
+              <input id="inFrontHsc" type="range" min="1" max="5" step="1" value="3" class="w-full slider-front">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Rebound Damping</span>
+                <span id="valFrontReb" class="font-mono text-cyan-300">10 / 20 clicks</span>
+              </div>
+              <input id="inFrontReb" type="range" min="1" max="20" step="1" value="10" class="w-full slider-front">
+            </div>
+          </div>
+        </div>
+
+        <!-- Rear Shock: RockShox Vivid Air + Transition TR11 -->
+        <div class="bg-[#0d1322] p-3.5 rounded-xl border border-orange-500/25">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-orange-400">Rear: Vivid Air + TR11</h3>
+              <p class="text-[11px] text-slate-400">200mm Travel // 250&times;75mm Shock</p>
+            </div>
+            <span id="badgeRearSag" class="px-2 py-1 rounded-lg bg-orange-500/10 border border-orange-500/30 font-mono text-[11px] text-orange-300">
+              Static Sag: 28.0%
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 mb-3">
+            <label for="inRearPsi" class="text-xs font-medium text-slate-300">Shock Air Pressure</label>
+            <div class="flex items-center gap-1.5">
+              <input id="inRearPsi" type="number" min="70" max="320" step="1" value="185"
+                     class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-orange-500/40 text-right font-mono text-sm font-semibold text-orange-300 focus:outline-none focus:border-orange-400">
+              <span class="text-xs font-mono text-slate-400">PSI</span>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Low-Speed Compression (LSC)</span>
+                <span id="valRearLsc" class="font-mono text-orange-300">9 / 18 clicks</span>
+              </div>
+              <input id="inRearLsc" type="range" min="1" max="18" step="1" value="9" class="w-full slider-rear">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">High-Speed Compression (HSC)</span>
+                <span id="valRearHsc" class="font-mono text-orange-300">3 / 5 clicks</span>
+              </div>
+              <input id="inRearHsc" type="range" min="1" max="5" step="1" value="3" class="w-full slider-rear">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Rebound Damping</span>
+                <span id="valRearReb" class="font-mono text-orange-300">11 / 20 clicks</span>
+              </div>
+              <input id="inRearReb" type="range" min="1" max="20" step="1" value="11" class="w-full slider-rear">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Full-Width: Rider & Chassis CG -->
+      <div class="bg-[#0d1322] p-3.5 rounded-xl border border-slate-800/90">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Rider Mass &amp; CG Position</h3>
+            <span class="text-[11px] font-mono text-slate-400">Frame: 13.5 kg &bull; Wheelbase: 1295 mm &bull; Head Angle: 63.0&deg;</span>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400">All 3 CG markers pitch dynamically with frame</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+          <div class="flex items-center justify-between gap-3 bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+            <label for="inRiderMass" class="text-xs font-medium text-slate-300">Rider Mass (kg)</label>
+            <div class="flex items-center gap-1.5">
+              <input id="inRiderMass" type="number" min="40" max="140" step="1" value="78"
+                     class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-right font-mono text-sm font-semibold text-emerald-400 focus:outline-none focus:border-emerald-400">
+              <span class="text-xs font-mono text-slate-400">kg</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-800/80">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">Longitudinal CG (fwd of BB)</span>
+              <span id="valCgX" class="font-mono font-semibold text-slate-200">+120 mm</span>
+            </div>
+            <input id="inCgX" type="range" min="-150" max="350" step="5" value="120" class="w-full slider-neutral">
+          </div>
+
+          <div class="bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-800/80">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">Rider CG Height (above BB)</span>
+              <span id="valCgY" class="font-mono font-semibold text-slate-200">740 mm</span>
+            </div>
+            <input id="inCgY" type="range" min="480" max="1050" step="10" value="740" class="w-full slider-neutral">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: LIVE TIME-SERIES OSCILLOSCOPE RIGHT UNDER BIKE SETTINGS -->
+    <section id="timeseries-panel" class="canvas-card p-3.5 flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">3. Live Travel &amp; Chassis Pitch Time-Series</h2>
+        </div>
+        <div class="flex items-center gap-4 text-[11px] font-mono">
+          <span class="flex items-center gap-1.5 text-cyan-400"><span class="w-3 h-0.5 bg-cyan-400 inline-block"></span> Front Travel %</span>
+          <span class="flex items-center gap-1.5 text-orange-400"><span class="w-3 h-0.5 bg-orange-400 inline-block"></span> Rear Travel %</span>
+          <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span> Pitch (&deg;)</span>
+        </div>
+      </div>
+      <div class="relative w-full h-[210px] bg-[#080c17] rounded-xl border border-slate-800/80 overflow-hidden">
+        <canvas id="timeChart" class="w-full h-full block"></canvas>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SELECTABLE DIAGNOSTIC TELEMETRY VIEWER -->
+    <section class="canvas-card p-4 flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-telemetry-border">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-white">4. Diagnostic Telemetry Analysis</h2>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <label for="plotSelector" class="text-xs font-medium text-slate-400">Select Plot View:</label>
+          <select id="plotSelector" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-white focus:outline-none focus:border-emerald-400">
+            <option value="byb" selected>BYB Tech Dynamic Balance (Stroke % vs Peak Velocity in/s)</option>
+            <option value="posdist">BYB Position Distribution (Wheel Travel % Histogram)</option>
+            <option value="veldist">BYB Velocity Distribution (Rebound &amp; Compression in/s)</option>
+            <option value="strokedist">BYB Stroke Length Distribution (-70% to +70%)</option>
+            <option value="velpos">Velocity vs. Travel Position Envelope (mm/s)</option>
+            <option value="leverage">Transition TR11 Horst-Link Leverage Ratio Curve</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- VIEW A: BYB TECH DYNAMIC BALANCE -->
+      <div id="view-byb" class="flex flex-col gap-4">
+        <!-- Top Full-Width BYB Balance Plot -->
+        <div class="relative w-full h-[380px] sm:h-[430px] bg-[#0a1016] rounded-xl border border-slate-800 overflow-hidden">
+          <canvas id="bybChart" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Bottom Controls & Slope Readout Strip -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-5 bg-[#0d141c] p-3.5 rounded-xl border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Dynamic Balance Slope</span>
+                <span class="text-[10px] font-mono text-slate-500">in/s per %</span>
+              </div>
+
+              <div class="grid grid-cols-3 text-[10px] font-mono text-slate-400 pb-1.5 border-b border-slate-800/80">
+                <span>END</span>
+                <span class="text-right text-rose-400">REBOUND</span>
+                <span class="text-right text-sky-400">COMP</span>
+              </div>
+
+              <div class="grid grid-cols-3 items-center py-2 border-b border-slate-800/50 text-xs font-mono">
+                <span class="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Front
+                </span>
+                <span id="bybFrontRebSlope" class="text-right text-emerald-300 font-semibold">0.0</span>
+                <span id="bybFrontCompSlope" class="text-right text-emerald-300 font-semibold">0.0</span>
+              </div>
+
+              <div class="grid grid-cols-3 items-center py-2 border-b border-slate-800/80 text-xs font-mono">
+                <span class="flex items-center gap-1.5 text-white font-semibold">
+                  <span class="w-2.5 h-2.5 rounded-full bg-white inline-block"></span> Rear
+                </span>
+                <span id="bybRearRebSlope" class="text-right text-slate-100 font-semibold">0.0</span>
+                <span id="bybRearCompSlope" class="text-right text-slate-100 font-semibold">0.0</span>
+              </div>
+
+              <div class="grid grid-cols-3 items-center pt-2.5 text-[11px] font-mono">
+                <span class="text-slate-400">&Delta; Delta</span>
+                <span id="bybDeltaReb" class="text-right px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold ml-1">+0.0</span>
+                <span id="bybDeltaComp" class="text-right px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold ml-1">+0.0</span>
+              </div>
+            </div>
+
+            <div class="mt-2 text-right text-[10px] font-mono text-slate-500">
+              <span id="bybEventCount">0 events</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-[#0d141c] p-3.5 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Render Type</div>
+              <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                <button data-bybtype="scatter" class="byb-type-btn py-1 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Scatter</button>
+                <button data-bybtype="heatmap" class="byb-type-btn py-1 rounded text-xs font-medium text-slate-400 hover:text-slate-200">Heatmap</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Dot Radius</div>
+              <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                <button data-bybsize="1.8" class="byb-size-btn py-1 rounded text-[11px] font-medium text-slate-400 hover:text-slate-200">Fine</button>
+                <button data-bybsize="2.5" class="byb-size-btn py-1 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Normal</button>
+                <button data-bybsize="3.6" class="byb-size-btn py-1 rounded text-[11px] font-medium text-slate-400 hover:text-slate-200">Bold</button>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <button id="btnResetBybEvents" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200">
+                Reset Captured Events
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW B: BYB DISTRIBUTION HISTOGRAMS (POSITION / VELOCITY / STROKE LENGTH) -->
+      <div id="view-dist" class="hidden flex-col gap-4">
+        <!-- Top Full-Width Distribution Canvas -->
+        <div class="relative w-full h-[380px] sm:h-[430px] bg-[#0a1016] rounded-xl border border-slate-800 overflow-hidden">
+          <canvas id="distChart" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Bottom Summary Stats & Controls Strip -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Left Summary Card -->
+          <div class="lg:col-span-5 bg-[#0d141c] p-3.5 rounded-xl border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Suspension Summary</span>
+                <span id="distUnitLabel" class="text-[10px] font-mono text-slate-500">%</span>
+              </div>
+
+              <!-- Rebound / Compression toggle (shown for Velocity & Stroke Length) -->
+              <div id="distDirToggleRow" class="hidden grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800 mb-2.5">
+                <button id="btnDistDirReb" class="py-1 rounded text-[11px] font-medium text-slate-400 hover:text-slate-200">Rebound</button>
+                <button id="btnDistDirComp" class="py-1 rounded text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40">Compression</button>
+              </div>
+
+              <div class="grid grid-cols-4 text-[10px] font-mono text-slate-400 pb-1.5 border-b border-slate-800/80">
+                <span>END</span>
+                <span class="text-right text-emerald-400">MEDIAN</span>
+                <span class="text-right">PEAK</span>
+                <span class="text-right">95TH</span>
+              </div>
+
+              <div class="grid grid-cols-4 items-center py-2 border-b border-slate-800/50 text-xs font-mono">
+                <span class="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Front
+                </span>
+                <span id="distFrontMed" class="text-right text-emerald-300 font-semibold">0</span>
+                <span id="distFrontPeak" class="text-right text-emerald-300 font-semibold">0</span>
+                <span id="distFrontP95" class="text-right text-emerald-300 font-semibold">0</span>
+              </div>
+
+              <div class="grid grid-cols-4 items-center py-2 border-b border-slate-800/80 text-xs font-mono">
+                <span class="flex items-center gap-1.5 text-white font-semibold">
+                  <span class="w-2.5 h-2.5 rounded-full bg-white inline-block"></span> Rear
+                </span>
+                <span id="distRearMed" class="text-right text-slate-100 font-semibold">0</span>
+                <span id="distRearPeak" class="text-right text-slate-100 font-semibold">0</span>
+                <span id="distRearP95" class="text-right text-slate-100 font-semibold">0</span>
+              </div>
+
+              <div class="grid grid-cols-4 items-center pt-2.5 text-[11px] font-mono">
+                <span class="text-slate-400">&Delta; Delta</span>
+                <span id="distDeltaMed" class="text-right px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold ml-1">0.0</span>
+                <span id="distDeltaPeak" class="text-right px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 font-semibold ml-1">0.0</span>
+                <span id="distDeltaP95" class="text-right px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold ml-1">0.0</span>
+              </div>
+            </div>
+
+            <div class="mt-2 text-right text-[10px] font-mono text-slate-500">
+              <span id="distSampleCount">0</span> samples captured
+            </div>
+          </div>
+
+          <!-- Right Chart Type & Reference Markers -->
+          <div class="lg:col-span-7 bg-[#0d141c] p-3.5 rounded-xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Chart Type</div>
+              <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                <button data-distchart="area" class="dist-chart-btn py-1 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Area</button>
+                <button data-distchart="lines" class="dist-chart-btn py-1 rounded text-xs font-medium text-slate-400 hover:text-slate-200">Lines</button>
+                <button data-distchart="bars" class="dist-chart-btn py-1 rounded text-xs font-medium text-slate-400 hover:text-slate-200">Bars</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Reference Marker Line</div>
+              <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                <button data-distmarker="median" class="dist-marker-btn py-1 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Median</button>
+                <button data-distmarker="p95" class="dist-marker-btn py-1 rounded text-[11px] font-medium text-slate-400 hover:text-slate-200">95th</button>
+                <button data-distmarker="peak" class="dist-marker-btn py-1 rounded text-[11px] font-medium text-slate-400 hover:text-slate-200">Peak</button>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <button id="btnResetDistSamples" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200">
+                Reset Distribution Buffer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW C: VELOCITY VS POSITION ENVELOPE -->
+      <div id="view-velpos" class="hidden flex-col gap-3">
+        <!-- Top Velocity vs Position Canvas -->
+        <div class="relative w-full h-[380px] bg-[#080c17] rounded-xl border border-slate-800/80 overflow-hidden">
+          <canvas id="velPosChart" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Bottom Summary & Display Filter Card -->
+        <div class="bg-[#0d141c] p-3.5 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Instantaneous Shaft Velocity vs. Travel Position</h3>
+            <p class="text-[11px] text-slate-400">Compression (+mm/s) vs. Rebound (-mm/s) across 0&ndash;100% travel with HSC shim-stack knees</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800 text-[11px]">
+            <button data-velmode="both" class="velmode-btn px-3 py-1 rounded bg-slate-700 text-white font-semibold">Both</button>
+            <button data-velmode="front" class="velmode-btn px-3 py-1 rounded text-cyan-400 hover:bg-slate-800">Front Fork</button>
+            <button data-velmode="rear" class="velmode-btn px-3 py-1 rounded text-orange-400 hover:bg-slate-800">Rear Wheel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW D: TRANSITION TR11 HORST-LINK LEVERAGE RATIO -->
+      <div id="view-leverage" class="hidden flex-col gap-3">
+        <!-- Top Leverage Ratio Canvas -->
+        <div class="relative w-full h-[380px] bg-[#080c17] rounded-xl border border-slate-800/80 overflow-hidden">
+          <canvas id="leverageChart" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Bottom Summary & Live LR Readout Card -->
+        <div class="bg-[#0d141c] p-3.5 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Transition TR11 Horst-Link Leverage Ratio Curve</h3>
+            <p class="text-[11px] text-slate-400">200mm Rear Wheel Travel // 75mm Vivid Shock Stroke (~22% Progressive Rate: 3.16:1 &rarr; 2.46:1)</p>
+          </div>
+          <span id="lrLiveBadge" class="px-3 py-1.5 rounded-lg bg-orange-500/15 border border-orange-500/30 font-mono text-xs font-semibold text-orange-300">
+            LR: 2.86:1
+          </span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script id="modular-app-script">
+    // =========================================================================
+    // [MODULE 1: SUSPENSION COMPONENTS - AirSpring & DamperStack]
+    // =========================================================================
+    class AirSpring {
+      constructor({ maxTravelM, pistonAreaMm2, posVolRatioAtBottom, negVolRatio, polytropicGamma = 1.32, bottomOutStartPct = 0.86, bottomOutStiffness = 58000 }) {
+        this.maxTravelM = maxTravelM;
+        this.areaM2 = pistonAreaMm2 * 1e-6;
+        this.posVolRatioAtBottom = posVolRatioAtBottom;
+        this.negVolRatio = negVolRatio;
+        this.gamma = polytropicGamma;
+        this.bottomOutStartPct = bottomOutStartPct;
+        this.bottomOutStiffness = bottomOutStiffness;
+      }
+
+      computeForce(travelM, psi) {
+        const pAtm = 101353;
+        const p0Abs = (psi + 14.7) * 6894.76;
+        const x = Math.max(-0.01, Math.min(this.maxTravelM * 1.08, travelM));
+        const ratio = x / this.maxTravelM;
+
+        const posVolRatio = Math.max(0.14, 1 - (1 - this.posVolRatioAtBottom) * ratio);
+        const pPos = p0Abs * Math.pow(1 / posVolRatio, this.gamma);
+
+        const negEqualizeStroke = 0.012;
+        let pNeg;
+        if (x <= negEqualizeStroke) {
+          pNeg = p0Abs;
+        } else {
+          const negExpansion = 1 + ((x - negEqualizeStroke) / this.maxTravelM) * (1 / this.negVolRatio);
+          pNeg = p0Abs * Math.pow(1 / negExpansion, this.gamma);
+        }
+
+        let force = ((pPos - pAtm) - (pNeg - pAtm)) * this.areaM2;
+
+        const boStart = this.maxTravelM * this.bottomOutStartPct;
+        if (x > boStart) {
+          const pen = x - boStart;
+          force += this.bottomOutStiffness * pen + 1900000 * pen * pen;
+        }
+        if (x < 0) {
+          force += 85000 * x;
+        }
+        return force;
+      }
+    }
+
+    class DamperStack {
+      constructor({ lscBase, lscPerClick, hscBase, hscPerClick, hscKneeVel, rebBase, rebPerClick, rebHsrKneeVel = 0.75 }) {
+        this.lscBase = lscBase;
+        this.lscPerClick = lscPerClick;
+        this.hscBase = hscBase;
+        this.hscPerClick = hscPerClick;
+        this.hscKneeVel = hscKneeVel;
+        this.rebBase = rebBase;
+        this.rebPerClick = rebPerClick;
+        this.rebHsrKneeVel = rebHsrKneeVel;
+      }
+
+      computeForce(velMs, lscClicks, hscClicks, rebClicks) {
+        if (velMs >= 0) {
+          const cLsc = this.lscBase + lscClicks * this.lscPerClick;
+          const cHsc = this.hscBase + hscClicks * this.hscPerClick;
+          if (velMs <= this.hscKneeVel) {
+            return cLsc * velMs;
+          }
+          const kneeForce = cLsc * this.hscKneeVel;
+          return kneeForce + cHsc * (velMs - this.hscKneeVel);
+        } else {
+          const v = -velMs;
+          const cReb = this.rebBase + rebClicks * this.rebPerClick;
+          if (v <= this.rebHsrKneeVel) {
+            return -cReb * v;
+          }
+          const kneeForce = cReb * this.rebHsrKneeVel;
+          return -(kneeForce + cReb * 0.62 * (v - this.rebHsrKneeVel));
+        }
+      }
+    }
+
+    // =========================================================================
+    // [MODULE 2: TRANSITION TR11 HORST-LINK 4-BAR KINEMATICS]
+    // Authentic Transition TR11 DH frame layout:
+    // - Main pivot just above/ahead of BB
+    // - Horst chainstay pivot forward & below the rear axle (true Horst-link)
+    // - Upper rocker link pivoting off the seat tube
+    // - Lower shock eyelet mounted near the lower down tube / BB cradle
+    // =========================================================================
+    class HorstLinkKinematics {
+      constructor() {
+        this.maxWheelTravel = 0.200;
+        this.maxShockStroke = 0.075;
+        this.lrStart = 3.16;
+        this.lrEnd = 2.46;
+
+        // TR11 frame pivot coordinates relative to Bottom Bracket (0, 0) in meters
+        this.mainPivot = { x: 0.032, y: 0.088 };
+        this.rockerPivot = { x: -0.068, y: 0.305 };
+        this.shockFwdMount = { x: 0.068, y: 0.062 };
+        this.chainstayLen = 0.445;
+        // Horst pivot sits ~62mm ahead of the rear axle along the chainstay & 16mm below
+        this.horstOffset = { x: 0.062, y: -0.016 };
+        this.seatstayLen = 0.415;
+        this.rockerRearArm = 0.102;
+        this.rockerShockArm = 0.088;
+      }
+
+      getLeverageRatio(wheelTravelM) {
+        const u = Math.max(0, Math.min(1.05, wheelTravelM / this.maxWheelTravel));
+        return this.lrStart + (this.lrEnd - this.lrStart) * (0.82 * u + 0.18 * u * u);
+      }
+
+      wheelToShockStroke(wheelTravelM) {
+        const u = Math.max(0, Math.min(1.05, wheelTravelM / this.maxWheelTravel));
+        const lrAvg = this.lrStart + 0.5 * (this.lrEnd - this.lrStart) * (0.82 * u + 0.12 * u * u);
+        return wheelTravelM / lrAvg;
+      }
+
+      static circleIntersect(p0, r0, p1, r1, chooseUpper = true) {
+        const dx = p1.x - p0.x;
+        const dy = p1.y - p0.y;
+        const d = Math.hypot(dx, dy);
+        if (d > r0 + r1 || d < Math.abs(r0 - r1) || d < 1e-6) {
+          return { x: p0.x + dx * 0.5, y: p0.y + dy * 0.5 };
+        }
+        const a = (r0 * r0 - r1 * r1 + d * d) / (2 * d);
+        const h = Math.sqrt(Math.max(0, r0 * r0 - a * a));
+        const xm = p0.x + (a * dx) / d;
+        const ym = p0.y + (a * dy) / d;
+        const rx = (-dy * h) / d;
+        const ry = (dx * h) / d;
+        const sol1 = { x: xm + rx, y: ym + ry };
+        const sol2 = { x: xm - rx, y: ym - ry };
+        return chooseUpper ? (sol1.y >= sol2.y ? sol1 : sol2) : (sol1.y < sol2.y ? sol1 : sol2);
+      }
+
+      solveLinkagePoints(rearAxleLocal) {
+        const mp = this.mainPivot;
+        const rp = this.rockerPivot;
+        // Unit vector from rear axle forward toward main pivot
+        const vecX = mp.x - rearAxleLocal.x;
+        const vecY = mp.y - rearAxleLocal.y;
+        const dist = Math.hypot(vecX, vecY) || 1;
+        const ux = vecX / dist;
+        const uy = vecY / dist;
+        // Upward normal perpendicular to chainstay
+        const nx = -uy;
+        const ny = ux;
+
+        // Horst pivot sits forward of the rear axle along the chainstay
+        const horstPivot = {
+          x: rearAxleLocal.x + ux * this.horstOffset.x + nx * this.horstOffset.y,
+          y: rearAxleLocal.y + uy * this.horstOffset.x + ny * this.horstOffset.y
+        };
+
+        // Upper seatstay-to-rocker pivot solved via 4-bar circle intersection
+        const rockerSeatstayPivot = HorstLinkKinematics.circleIntersect(
+          rp, this.rockerRearArm,
+          horstPivot, this.seatstayLen,
+          true
+        );
+
+        // Forward rocker arm drives the upper shock eyelet downward toward the BB/downtube cradle
+        const armAng = Math.atan2(rockerSeatstayPivot.y - rp.y, rockerSeatstayPivot.x - rp.x);
+        const shockAftMount = {
+          x: rp.x + Math.cos(armAng - 1.48) * this.rockerShockArm,
+          y: rp.y + Math.sin(armAng - 1.48) * this.rockerShockArm
+        };
+
+        return {
+          mainPivot: mp,
+          rockerPivot: rp,
+          horstPivot,
+          rockerSeatstayPivot,
+          shockAftMount,
+          shockFwdMount: this.shockFwdMount,
+          rearAxle: rearAxleLocal
+        };
+      }
+    }
+
+    // =========================================================================
+    // [MODULE 3: PROCEDURAL & ANALYTICAL TERRAIN GENERATOR]
+    // =========================================================================
+    class TerrainGenerator {
+      constructor() {
+        this.type = 'rough';
+        this.amplitudeM = 0.085;
+        this.wavelengthM = 1.8;
+      }
+
+      getHeightAt(x) {
+        if (x < 2.2) return 0;
+        const s = x - 2.2;
+        const A = this.amplitudeM;
+        const L = Math.max(0.4, this.wavelengthM);
+        const k = (2 * Math.PI) / L;
+
+        if (this.type === 'sine') {
+          return 0.5 * A * (1 - Math.cos(k * s));
+        }
+        if (this.type === 'steps') {
+          const period = L * 2.2;
+          const phase = (s % period) / period;
+          if (phase < 0.45) return 0;
+          if (phase < 0.50) {
+            const t = (phase - 0.45) / 0.05;
+            return A * (t * t * (3 - 2 * t));
+          }
+          if (phase < 0.90) return A;
+          const t = (phase - 0.90) / 0.10;
+          return A * (1 - t * t * (3 - 2 * t));
+        }
+        if (this.type === 'tabletop') {
+          const period = Math.max(6.5, L * 4.2);
+          const phase = (s % period) / period;
+          const jumpH = Math.max(0.28, A * 2.6);
+          if (phase < 0.18) return 0;
+          if (phase < 0.34) {
+            const t = (phase - 0.18) / 0.16;
+            return jumpH * Math.pow(t, 1.55);
+          }
+          if (phase < 0.54) return jumpH;
+          if (phase < 0.74) {
+            const t = (phase - 0.54) / 0.20;
+            return jumpH * (1 - t);
+          }
+          return 0;
+        }
+
+        const n1 = Math.sin(k * s * 1.00 + 0.3) * 0.42;
+        const n2 = Math.sin(k * s * 2.37 + 1.7) * 0.28;
+        const n3 = Math.sin(k * s * 5.13 + 4.1) * 0.18;
+        const n4 = Math.sin(k * s * 11.7 + 0.9) * 0.10;
+        const raw = n1 + n2 + n3 + n4;
+        const rockSharpened = raw > 0 ? Math.pow(raw, 1.15) : raw * 0.75;
+        return A * (0.45 + 0.65 * rockSharpened);
+      }
+    }
+
+    // =========================================================================
+    // [MODULE 4: BYB TECH DYNAMIC BALANCE PEAK FINDER & OLS REGRESSION]
+    // =========================================================================
+    class BYBTelemetryAnalyzer {
+      constructor(maxEventsPerSeries = 1200) {
+        this.maxEventsPerSeries = maxEventsPerSeries;
+        this.velDeadbandMs = 0.045;
+        this.minStrokePct = 0.4;
+        this.maxHistSamples = 25000;
+        this.reset();
+      }
+
+      reset() {
+        this.events = {
+          frontComp: [],
+          frontReb: [],
+          rearComp: [],
+          rearReb: []
+        };
+        this.distSamples = {
+          frontPos: [],
+          rearPos: [],
+          frontVelInS: [],
+          rearVelInS: []
+        };
+        this._trackers = {
+          front: this._createTracker(),
+          rear: this._createTracker()
+        };
+      }
+
+      _createTracker() {
+        return {
+          dir: 0,
+          startTravelPct: 0,
+          peakVelInS: 0,
+          peakPosPct: 0,
+          lastTravelPct: 0
+        };
+      }
+
+      ingestSample(endKey, travelPct, shaftVelMs) {
+        const tr = this._trackers[endKey];
+        const velInS = shaftVelMs * 39.3701;
+
+        const posArr = endKey === 'front' ? this.distSamples.frontPos : this.distSamples.rearPos;
+        const velArr = endKey === 'front' ? this.distSamples.frontVelInS : this.distSamples.rearVelInS;
+        posArr.push(travelPct);
+        velArr.push(velInS);
+        if (posArr.length > this.maxHistSamples) posArr.shift();
+        if (velArr.length > this.maxHistSamples) velArr.shift();
+
+        let newDir = 0;
+        if (shaftVelMs > this.velDeadbandMs) newDir = 1;
+        else if (shaftVelMs < -this.velDeadbandMs) newDir = -1;
+
+        if (tr.dir === 0) {
+          if (newDir !== 0) {
+            tr.dir = newDir;
+            tr.startTravelPct = travelPct;
+            tr.peakVelInS = Math.abs(velInS);
+            tr.peakPosPct = travelPct;
+          }
+          tr.lastTravelPct = travelPct;
+          return;
+        }
+
+        if (newDir === tr.dir || newDir === 0) {
+          const absV = Math.abs(velInS);
+          if (absV > tr.peakVelInS) {
+            tr.peakVelInS = absV;
+            tr.peakPosPct = travelPct;
+          }
+          if (newDir === 0 && Math.abs(travelPct - tr.startTravelPct) >= this.minStrokePct) {
+            this._commitStrokeEvent(endKey, tr);
+            tr.dir = 0;
+          }
+        } else {
+          this._commitStrokeEvent(endKey, tr);
+          tr.dir = newDir;
+          tr.startTravelPct = tr.lastTravelPct;
+          tr.peakVelInS = Math.abs(velInS);
+          tr.peakPosPct = travelPct;
+        }
+        tr.lastTravelPct = travelPct;
+      }
+
+      _commitStrokeEvent(endKey, tr) {
+        const strokePct = Math.abs(tr.lastTravelPct - tr.startTravelPct);
+        if (strokePct < this.minStrokePct || tr.peakVelInS < 1.5) return;
+
+        const event = {
+          strokePct: Math.min(100, strokePct),
+          peakVelInS: Math.min(260, tr.peakVelInS),
+          peakPosPct: tr.peakPosPct
+        };
+
+        const seriesKey = endKey === 'front'
+          ? (tr.dir === 1 ? 'frontComp' : 'frontReb')
+          : (tr.dir === 1 ? 'rearComp' : 'rearReb');
+
+        const arr = this.events[seriesKey];
+        arr.push(event);
+        if (arr.length > this.maxEventsPerSeries) {
+          arr.shift();
+        }
+      }
+
+      static computeLinearRegression(points, xProp = 'strokePct', yProp = 'peakVelInS') {
+        const n = points.length;
+        if (n < 2) {
+          return { slope: 0, intercept: 0, r2: 0, count: n };
+        }
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0, sumYY = 0;
+        for (let i = 0; i < n; i++) {
+          const x = points[i][xProp];
+          const y = points[i][yProp];
+          sumX += x;
+          sumY += y;
+          sumXY += x * y;
+          sumXX += x * x;
+          sumYY += y * y;
+        }
+        const denom = n * sumXX - sumX * sumX;
+        if (Math.abs(denom) < 1e-9) {
+          return { slope: 0, intercept: sumY / n, r2: 0, count: n };
+        }
+        const slope = (n * sumXY - sumX * sumY) / denom;
+        const intercept = (sumY - slope * sumX) / n;
+
+        const numR = n * sumXY - sumX * sumY;
+        const denR = Math.sqrt(Math.max(0, (n * sumXX - sumX * sumX) * (n * sumYY - sumY * sumY)));
+        const r = denR > 1e-9 ? numR / denR : 0;
+
+        return { slope, intercept, r2: r * r, count: n };
+      }
+    }
+
+    // =========================================================================
+    // [MODULE 5: 4-DOF RIGID-BODY + SUSPENSION PHYSICS ENGINE]
+    // =========================================================================
+    const BIKE_GEO = {
+      frameMass: 13.5,
+      frameCgLocal: { x: 0.24, y: 0.36 },
+      pitchInertiaBase: 14.5,
+      wheelbase: 1.295,
+      frontAxleNominal: { x: 0.825, y: 0.015 },
+      rearAxleNominal: { x: -0.470, y: 0.015 },
+      headTubeTop: { x: 0.505, y: 0.640 },
+      headTubeBottom: { x: 0.565, y: 0.520 },
+      seatTubeTop: { x: -0.145, y: 0.440 },
+      headAngleDeg: 63.0,
+      headAngleRad: (63.0 * Math.PI) / 180,
+      wheelRadius: 0.368,
+      unsprungFrontMass: 3.4,
+      unsprungRearMass: 3.1
+    };
+
+    class BikePhysicsEngine {
+      constructor() {
+        this.geo = BIKE_GEO;
+        this.kinematics = new HorstLinkKinematics();
+        this.terrain = new TerrainGenerator();
+        this.bybAnalyzer = new BYBTelemetryAnalyzer(1200);
+
+        this.forkSpring = new AirSpring({
+          maxTravelM: 0.200,
+          pistonAreaMm2: 1134,
+          posVolRatioAtBottom: 0.364,
+          negVolRatio: 0.42,
+          polytropicGamma: 1.32,
+          bottomOutStartPct: 0.87,
+          bottomOutStiffness: 52000
+        });
+
+        this.shockSpring = new AirSpring({
+          maxTravelM: 0.075,
+          pistonAreaMm2: 1385,
+          posVolRatioAtBottom: 0.38,
+          negVolRatio: 0.48,
+          polytropicGamma: 1.32,
+          bottomOutStartPct: 0.85,
+          bottomOutStiffness: 145000
+        });
+
+        this.forkDamper = new DamperStack({
+          lscBase: 260, lscPerClick: 38,
+          hscBase: 150, hscPerClick: 55,
+          hscKneeVel: 0.48,
+          rebBase: 320, rebPerClick: 48
+        });
+
+        this.shockDamper = new DamperStack({
+          lscBase: 1150, lscPerClick: 145,
+          hscBase: 720, hscPerClick: 240,
+          hscKneeVel: 0.22,
+          rebBase: 1450, rebPerClick: 195,
+          rebHsrKneeVel: 0.34
+        });
+
+        this.params = {
+          frontPsi: 96,
+          frontLsc: 8,
+          frontHsc: 3,
+          frontReb: 10,
+          rearPsi: 185,
+          rearLsc: 9,
+          rearHsc: 3,
+          rearReb: 11,
+          riderMass: 78,
+          riderCgX: 0.12,
+          riderCgY: 0.74,
+          speed: 8.0
+        };
+
+        this.simTime = 0;
+        this.distanceX = 0;
+        this.running = true;
+
+        this.timeHistory = [];
+        this.velPosHistory = [];
+        this.maxTimeSamples = 360;
+        this.maxVelPosSamples = 450;
+
+        this.resetBike();
+      }
+
+      getCombinedMassProperties() {
+        const mF = this.geo.frameMass;
+        const mR = this.params.riderMass;
+        const mTotal = mF + mR;
+        const cgX = (mF * this.geo.frameCgLocal.x + mR * this.params.riderCgX) / mTotal;
+        const cgY = (mF * this.geo.frameCgLocal.y + mR * this.params.riderCgY) / mTotal;
+
+        const dF2 = Math.pow(this.geo.frameCgLocal.x - cgX, 2) + Math.pow(this.geo.frameCgLocal.y - cgY, 2);
+        const dR2 = Math.pow(this.params.riderCgX - cgX, 2) + Math.pow(this.params.riderCgY - cgY, 2);
+        const inertia = this.geo.pitchInertiaBase + mF * dF2 + mR * dR2;
+
+        return { mTotal, cgX, cgY, inertia };
+      }
+
+      computeStaticEquilibrium() {
+        const { mTotal, cgX } = this.getCombinedMassProperties();
+        const g = 9.81;
+        const totalWeight = mTotal * g;
+
+        const wb = this.geo.wheelbase;
+        const frontDist = Math.max(0.15, Math.min(wb - 0.15, this.geo.frontAxleNominal.x - cgX));
+        const rearDist = wb - frontDist;
+
+        const fLoad = totalWeight * (rearDist / wb);
+        const rLoad = totalWeight * (frontDist / wb);
+
+        let fSag = 0.04;
+        for (let i = 0; i < 40; i++) {
+          const fForce = this.forkSpring.computeForce(fSag, this.params.frontPsi) * Math.sin(this.geo.headAngleRad);
+          const err = fLoad - fForce;
+          fSag = Math.max(0.005, Math.min(0.18, fSag + err * 0.00003));
+        }
+
+        let rWheelSag = 0.056;
+        for (let i = 0; i < 40; i++) {
+          const sStroke = this.kinematics.wheelToShockStroke(rWheelSag);
+          const lr = this.kinematics.getLeverageRatio(rWheelSag);
+          const rWheelForce = this.shockSpring.computeForce(sStroke, this.params.rearPsi) / lr;
+          const err = rLoad - rWheelForce;
+          rWheelSag = Math.max(0.005, Math.min(0.18, rWheelSag + err * 0.00003));
+        }
+
+        return {
+          frontSagPct: (fSag / 0.200) * 100,
+          rearSagPct: (rWheelSag / 0.200) * 100,
+          frontWeightPct: (rearDist / wb) * 100,
+          rearWeightPct: (frontDist / wb) * 100,
+          fSagM: fSag,
+          rWheelSagM: rWheelSag
+        };
+      }
+
+      resetBike(dropHeightM = 0) {
+        const eq = this.computeStaticEquilibrium();
+        const sinH = Math.sin(this.geo.headAngleRad);
+
+        this.pitch = 0;
+        this.omega = 0;
+        this.vyCg = 0;
+
+        this.yfWheel = this.geo.wheelRadius + dropHeightM;
+        this.yrWheel = this.geo.wheelRadius + dropHeightM;
+        this.vyfWheel = 0;
+        this.vyrWheel = 0;
+
+        const bbY = 0.5 * (
+          (this.yfWheel - this.geo.frontAxleNominal.y + eq.fSagM * sinH) +
+          (this.yrWheel - this.geo.rearAxleNominal.y + eq.rWheelSagM)
+        );
+        const massProps = this.getCombinedMassProperties();
+        this.yCg = bbY + massProps.cgY;
+
+        this.frontTravel = eq.fSagM;
+        this.rearWheelTravel = eq.rWheelSagM;
+        this.shockStroke = this.kinematics.wheelToShockStroke(eq.rWheelSagM);
+        this.frontPeakTravel = eq.fSagM;
+        this.rearPeakTravel = eq.rWheelSagM;
+        this.frontVelMs = 0;
+        this.rearWheelVelMs = 0;
+        this.shockVelMs = 0;
+        this.airborne = dropHeightM > 0.02;
+
+        this.updateKinematicsAndCG(true);
+      }
+
+      clearTelemetry() {
+        this.timeHistory = [];
+        this.velPosHistory = [];
+        this.bybAnalyzer.reset();
+        this.frontPeakTravel = this.frontTravel;
+        this.rearPeakTravel = this.rearWheelTravel;
+      }
+
+      updateKinematicsAndCG(realignYToWheels = false) {
+        const massProps = this.getCombinedMassProperties();
+        const sinP = Math.sin(this.pitch);
+        const cosP = Math.cos(this.pitch);
+
+        let bbWorldY = this.yCg - (massProps.cgX * sinP + massProps.cgY * cosP);
+        if (realignYToWheels) {
+          const sinH = Math.sin(this.geo.headAngleRad);
+          bbWorldY = 0.5 * (
+            (this.yfWheel - this.geo.frontAxleNominal.y + this.frontTravel * sinH) +
+            (this.yrWheel - this.geo.rearAxleNominal.y + this.rearWheelTravel)
+          );
+          this.yCg = bbWorldY + massProps.cgX * sinP + massProps.cgY * cosP;
+        }
+        this._lastBbWorldY = bbWorldY;
+
+        const wb = this.geo.wheelbase;
+        const frontDist = Math.max(0.15, Math.min(wb - 0.15, this.geo.frontAxleNominal.x - massProps.cgX));
+        this.staticFrontWeightPct = (1 - frontDist / wb) * 100;
+        this.staticRearWeightPct = (frontDist / wb) * 100;
+
+        // Rotate all three CG points with chassis pitch around BB
+        this.cgWorld = {
+          x: massProps.cgX * cosP - massProps.cgY * sinP,
+          y: bbWorldY + massProps.cgX * sinP + massProps.cgY * cosP
+        };
+        this.bikeCgWorld = {
+          x: this.geo.frameCgLocal.x * cosP - this.geo.frameCgLocal.y * sinP,
+          y: bbWorldY + this.geo.frameCgLocal.x * sinP + this.geo.frameCgLocal.y * cosP
+        };
+        this.riderCgWorld = {
+          x: this.params.riderCgX * cosP - this.params.riderCgY * sinP,
+          y: bbWorldY + this.params.riderCgX * sinP + this.params.riderCgY * cosP
+        };
+
+        return { massProps, bbWorldY, sinP, cosP };
+      }
+
+      step(dt) {
+        const g = 9.81;
+        this.simTime += dt;
+        this.distanceX += this.params.speed * dt;
+
+        const { massProps, bbWorldY, sinP, cosP } = this.updateKinematicsAndCG(false);
+        const sinH = Math.sin(this.geo.headAngleRad);
+
+        const fMountY = bbWorldY + this.geo.frontAxleNominal.x * sinP + this.geo.frontAxleNominal.y * cosP;
+        const rMountY = bbWorldY + this.geo.rearAxleNominal.x * sinP + this.geo.rearAxleNominal.y * cosP;
+
+        const fVertComp = this.yfWheel - fMountY;
+        const fTravel = fVertComp / sinH;
+        const rTravel = this.yrWheel - rMountY;
+
+        const fMountVelY = this.vyCg + this.omega * (this.geo.frontAxleNominal.x * cosP - this.geo.frontAxleNominal.y * sinP);
+        const rMountVelY = this.vyCg + this.omega * (this.geo.rearAxleNominal.x * cosP - this.geo.rearAxleNominal.y * sinP);
+
+        const fVel = (this.vyfWheel - fMountVelY) / sinH;
+        const rWheelVel = this.vyrWheel - rMountVelY;
+
+        const lr = this.kinematics.getLeverageRatio(rTravel);
+        const sStroke = this.kinematics.wheelToShockStroke(rTravel);
+        const sVel = rWheelVel / lr;
+
+        let fSpringF = this.forkSpring.computeForce(fTravel, this.params.frontPsi);
+        let fDampF = this.forkDamper.computeForce(fVel, this.params.frontLsc, this.params.frontHsc, this.params.frontReb);
+        if (fTravel < 0) fDampF += 3500 * fVel;
+        if (fTravel > 0.200) fDampF += 6500 * fVel;
+        const fVertSuspForce = Math.max(-9500, Math.min(18000, (fSpringF + fDampF) * sinH));
+
+        let rShockSpringF = this.shockSpring.computeForce(sStroke, this.params.rearPsi);
+        let rShockDampF = this.shockDamper.computeForce(sVel, this.params.rearLsc, this.params.rearHsc, this.params.rearReb);
+        if (rTravel < 0) rShockDampF += 9500 * sVel;
+        if (rTravel > 0.200) rShockDampF += 18000 * sVel;
+        const rVertSuspForce = Math.max(-9500, Math.min(18000, (rShockSpringF + rShockDampF) / lr));
+
+        const xFrontWorld = this.distanceX + this.geo.frontAxleNominal.x * cosP - this.geo.frontAxleNominal.y * sinP;
+        const xRearWorld = this.distanceX + this.geo.rearAxleNominal.x * cosP - this.geo.rearAxleNominal.y * sinP;
+
+        const dxSample = 0.03;
+        const hF = this.terrain.getHeightAt(xFrontWorld);
+        const hFNext = this.terrain.getHeightAt(xFrontWorld + dxSample);
+        const slopeF = Math.max(-0.85, Math.min(0.85, (hFNext - hF) / dxSample));
+
+        const hR = this.terrain.getHeightAt(xRearWorld);
+        const hRNext = this.terrain.getHeightAt(xRearWorld + dxSample);
+        const slopeR = Math.max(-0.85, Math.min(0.85, (hRNext - hR) / dxSample));
+
+        const kTire = 165000;
+        const cTire = 1450;
+
+        const penF = (hF + this.geo.wheelRadius) - this.yfWheel;
+        let fTireForce = 0;
+        let fBumpDrag = 0;
+        if (penF > 0) {
+          const groundVelF = slopeF * this.params.speed;
+          fTireForce = Math.max(0, kTire * penF + cTire * (groundVelF - this.vyfWheel));
+          fBumpDrag = fTireForce * Math.max(0, slopeF) * 0.45;
+        }
+
+        const penR = (hR + this.geo.wheelRadius) - this.yrWheel;
+        let rTireForce = 0;
+        let rBumpDrag = 0;
+        if (penR > 0) {
+          const groundVelR = slopeR * this.params.speed;
+          rTireForce = Math.max(0, kTire * penR + cTire * (groundVelR - this.vyrWheel));
+          rBumpDrag = rTireForce * Math.max(0, slopeR) * 0.45;
+        }
+
+        this.airborne = (penF <= 0 && penR <= 0);
+        this.frontTireForce = fTireForce;
+        this.rearTireForce = rTireForce;
+
+        const ayCg = (fVertSuspForce + rVertSuspForce - massProps.mTotal * g) / massProps.mTotal;
+        this.vyCg += ayCg * dt;
+        this.yCg += this.vyCg * dt;
+
+        const leverF = (this.geo.frontAxleNominal.x - massProps.cgX) * cosP - (this.geo.frontAxleNominal.y - massProps.cgY) * sinP;
+        const leverR = (this.geo.rearAxleNominal.x - massProps.cgX) * cosP - (this.geo.rearAxleNominal.y - massProps.cgY) * sinP;
+        const cgHeightAboveGround = Math.max(0.45, this.yCg - 0.5 * (hF + hR));
+
+        const pitchTorque =
+          leverF * fVertSuspForce +
+          leverR * rVertSuspForce -
+          (fBumpDrag + rBumpDrag) * cgHeightAboveGround -
+          this.omega * 65.0 -
+          this.pitch * 180.0;
+
+        const alpha = pitchTorque / massProps.inertia;
+        this.omega += alpha * dt;
+        this.pitch = Math.max(-0.55, Math.min(0.55, this.pitch + this.omega * dt));
+
+        const ayfWheel = (fTireForce - fVertSuspForce - this.geo.unsprungFrontMass * g) / this.geo.unsprungFrontMass;
+        this.vyfWheel += ayfWheel * dt;
+        this.yfWheel += this.vyfWheel * dt;
+
+        const ayrWheel = (rTireForce - rVertSuspForce - this.geo.unsprungRearMass * g) / this.geo.unsprungRearMass;
+        this.vyrWheel += ayrWheel * dt;
+        this.yrWheel += this.vyrWheel * dt;
+
+        this.frontTravel = fTravel;
+        this.rearWheelTravel = rTravel;
+        this.shockStroke = sStroke;
+        this.frontVelMs = fVel;
+        this.rearWheelVelMs = rWheelVel;
+        this.shockVelMs = sVel;
+        this.currentLr = lr;
+
+        if (fTravel > this.frontPeakTravel) this.frontPeakTravel = Math.min(0.200, fTravel);
+        if (rTravel > this.rearPeakTravel) this.rearPeakTravel = Math.min(0.200, rTravel);
+
+        const fPct = Math.max(0, Math.min(100, (fTravel / 0.200) * 100));
+        const rPct = Math.max(0, Math.min(100, (rTravel / 0.200) * 100));
+        this.bybAnalyzer.ingestSample('front', fPct, fVel);
+        this.bybAnalyzer.ingestSample('rear', rPct, sVel);
+      }
+
+      recordDisplaySample() {
+        const fPct = Math.max(0, Math.min(105, (this.frontTravel / 0.200) * 100));
+        const rPct = Math.max(0, Math.min(105, (this.rearWheelTravel / 0.200) * 100));
+        const pitchDeg = (this.pitch * 180) / Math.PI;
+
+        this.timeHistory.push({
+          t: this.simTime,
+          fPct,
+          rPct,
+          pitchDeg
+        });
+        if (this.timeHistory.length > this.maxTimeSamples) {
+          this.timeHistory.shift();
+        }
+
+        this.velPosHistory.push({
+          fPct,
+          fVelMmS: this.frontVelMs * 1000,
+          rPct,
+          rVelMmS: this.rearWheelVelMs * 1000
+        });
+        if (this.velPosHistory.length > this.maxVelPosSamples) {
+          this.velPosHistory.shift();
+        }
+      }
+    }
+
+    // =========================================================================
+    // [MODULE 6: 2D SIMULATION VIEWPORT RENDERER]
+    // =========================================================================
+    class BikeCanvasRenderer {
+      constructor(canvas, engine) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.engine = engine;
+        this.scale = 235;
+        this.showVectors = true;
+        this.showLinkage = true;
+      }
+
+      render() {
+        const ctx = this.ctx;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+        if (w <= 0 || h <= 0) return;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const eng = this.engine;
+        const geo = eng.geo;
+        const scale = this.scale;
+
+        const bikeScreenX = w * 0.42;
+        const groundBaseY = h * 0.80;
+
+        const toScreenX = (worldX) => bikeScreenX + (worldX - eng.distanceX) * scale;
+        const toScreenY = (worldY) => groundBaseY - worldY * scale;
+
+        // 1. Background Grid
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+        ctx.lineWidth = 1;
+        const gridStep = scale * 0.5;
+        const offsetX = -(eng.distanceX * scale) % gridStep;
+        for (let gx = offsetX; gx < w; gx += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        for (let gy = groundBaseY % gridStep; gy < h; gy += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+
+        // 2. Terrain Surface & Subsoil Fill
+        const leftWorldX = eng.distanceX - (bikeScreenX + 40) / scale;
+        const rightWorldX = eng.distanceX + (w - bikeScreenX + 40) / scale;
+        const stepWorld = 4 / scale;
+
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let wx = leftWorldX; wx <= rightWorldX; wx += stepWorld) {
+          const wy = eng.terrain.getHeightAt(wx);
+          ctx.lineTo(toScreenX(wx), toScreenY(wy));
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+
+        const soilGrad = ctx.createLinearGradient(0, groundBaseY - 60, 0, h);
+        soilGrad.addColorStop(0, '#131d31');
+        soilGrad.addColorStop(1, '#060911');
+        ctx.fillStyle = soilGrad;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let wx = leftWorldX; wx <= rightWorldX; wx += stepWorld) {
+          const wy = eng.terrain.getHeightAt(wx);
+          const sx = toScreenX(wx);
+          const sy = toScreenY(wy);
+          if (wx === leftWorldX) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 3. Chassis Transform
+        const sinP = Math.sin(eng.pitch);
+        const cosP = Math.cos(eng.pitch);
+        const bbWorldY = eng._lastBbWorldY;
+        const bbScreen = { x: toScreenX(eng.distanceX), y: toScreenY(bbWorldY) };
+
+        const localToScreen = (lx, ly) => {
+          const wx = eng.distanceX + lx * cosP - ly * sinP;
+          const wy = bbWorldY + lx * sinP + ly * cosP;
+          return { x: toScreenX(wx), y: toScreenY(wy) };
+        };
+
+        const fWheelWorldX = eng.distanceX + geo.frontAxleNominal.x * cosP - geo.frontAxleNominal.y * sinP;
+        const rWheelWorldX = eng.distanceX + geo.rearAxleNominal.x * cosP - geo.rearAxleNominal.y * sinP;
+        const fWheelPt = { x: toScreenX(fWheelWorldX), y: toScreenY(eng.yfWheel) };
+        const rWheelPt = { x: toScreenX(rWheelWorldX), y: toScreenY(eng.yrWheel) };
+        const unladenAxlePt = localToScreen(geo.frontAxleNominal.x, geo.frontAxleNominal.y);
+
+        // 4. Wheels & Rotating Spokes
+        const wheelSpinAngle = -(eng.distanceX / geo.wheelRadius);
+        this._drawWheel(ctx, rWheelPt, geo.wheelRadius * scale, wheelSpinAngle, '#f97316');
+        this._drawWheel(ctx, fWheelPt, geo.wheelRadius * scale, wheelSpinAngle, '#22d3ee');
+
+        // 5. Rear 4-Bar Horst-Link Suspension & Vivid Air Shock
+        const rearAxleLocalY = geo.rearAxleNominal.y + eng.rearWheelTravel;
+        const linkage = eng.kinematics.solveLinkagePoints({ x: geo.rearAxleNominal.x, y: rearAxleLocalY });
+
+        const pMain = localToScreen(linkage.mainPivot.x, linkage.mainPivot.y);
+        const pRocker = localToScreen(linkage.rockerPivot.x, linkage.rockerPivot.y);
+        const pHorst = localToScreen(linkage.horstPivot.x, linkage.horstPivot.y);
+        const pRockerSS = localToScreen(linkage.rockerSeatstayPivot.x, linkage.rockerSeatstayPivot.y);
+        const pShockAft = localToScreen(linkage.shockAftMount.x, linkage.shockAftMount.y);
+        const pShockFwd = localToScreen(linkage.shockFwdMount.x, linkage.shockFwdMount.y);
+
+        // Chainstay (Main Pivot -> Horst Pivot -> Rear Axle)
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pMain.x, pMain.y);
+        ctx.lineTo(pHorst.x, pHorst.y);
+        ctx.lineTo(rWheelPt.x, rWheelPt.y);
+        ctx.stroke();
+
+        // Seatstay (Horst Pivot -> Upper Rocker Pivot)
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.moveTo(pHorst.x, pHorst.y);
+        ctx.lineTo(pRockerSS.x, pRockerSS.y);
+        ctx.stroke();
+
+        // Upper Rocker Bell-Crank Link
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pRocker.x, pRocker.y);
+        ctx.lineTo(pRockerSS.x, pRockerSS.y);
+        ctx.lineTo(pShockAft.x, pShockAft.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // RockShox Vivid Air Rear Shock
+        this._drawRearShock(ctx, pShockFwd, pShockAft);
+
+        // 6. Transition TR11 Front Triangle
+        const htTop = localToScreen(geo.headTubeTop.x, geo.headTubeTop.y);
+        const htBot = localToScreen(geo.headTubeBottom.x, geo.headTubeBottom.y);
+        const stTop = localToScreen(geo.seatTubeTop.x, geo.seatTubeTop.y);
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 13;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(bbScreen.x, bbScreen.y);
+        ctx.lineTo(htBot.x, htBot.y);
+        ctx.stroke();
+
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(stTop.x, stTop.y);
+        ctx.lineTo(htTop.x, htTop.y);
+        ctx.stroke();
+
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(bbScreen.x, bbScreen.y);
+        ctx.lineTo(stTop.x, stTop.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(bbScreen.x, bbScreen.y);
+        ctx.lineTo(htBot.x, htBot.y);
+        ctx.lineTo(htTop.x, htTop.y);
+        ctx.lineTo(stTop.x, stTop.y);
+        ctx.closePath();
+        ctx.stroke();
+
+        // 7. Telescoping RockShox BoXXer Dual-Crown Fork
+        this._drawBoxxerFork(
+          ctx,
+          htBot,
+          htTop,
+          fWheelPt,
+          unladenAxlePt,
+          eng.frontTravel,
+          eng.frontPeakTravel,
+          scale
+        );
+
+        // 8. Pivot Bearings
+        if (this.showLinkage) {
+          const pivots = [bbScreen, pMain, pRocker, pHorst, pRockerSS, pShockAft, pShockFwd];
+          for (const pt of pivots) {
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#090d16';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+
+        // 9. Rider Silhouette & Center of Gravity Markers (Bike CG, Rider CG, Total CG)
+        this._drawRiderAndCG(ctx, localToScreen, toScreenX, toScreenY, bbScreen, stTop, htTop);
+
+        // 10. Ground Reaction Force Vectors
+        if (this.showVectors) {
+          this._drawForceVector(ctx, fWheelPt, eng.frontTireForce, '#22d3ee');
+          this._drawForceVector(ctx, rWheelPt, eng.rearTireForce, '#f97316');
+        }
+      }
+
+      _drawWheel(ctx, center, radiusPx, spinAngle, rimAccent) {
+        ctx.save();
+        ctx.translate(center.x, center.y);
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = Math.max(8, radiusPx * 0.16);
+        ctx.beginPath();
+        ctx.arc(0, 0, radiusPx * 0.91, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = rimAccent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, radiusPx * 0.81, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+        ctx.lineWidth = 1.1;
+        const spokes = 12;
+        for (let i = 0; i < spokes; i++) {
+          const a = spinAngle + (i * Math.PI * 2) / spokes;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 6, Math.sin(a) * 6);
+          ctx.lineTo(Math.cos(a) * radiusPx * 0.80, Math.sin(a) * radiusPx * 0.80);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = rimAccent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      _drawBoxxerFork(ctx, htBottom, htTop, currentAxlePt, unladenAxlePt, travelM, peakTravelM, scale) {
+        ctx.save();
+        ctx.lineCap = 'round';
+
+        const dx = unladenAxlePt.x - htTop.x;
+        const dy = unladenAxlePt.y - htTop.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+
+        const maxTravelPx = 0.200 * scale;
+        const compPx = Math.max(-0.015 * scale, Math.min(maxTravelPx * 1.05, travelM * scale));
+        const peakCompPx = Math.max(0, Math.min(maxTravelPx, peakTravelM * scale));
+
+        // Constrain visual axle strictly along the fork steering vector so lower leg never bends
+        const axleDistFromTop = len - compPx;
+        const visualAxlePt = {
+          x: htTop.x + ux * axleDistFromTop,
+          y: htTop.y + uy * axleDistFromTop
+        };
+
+        const wiperDistFromTop = axleDistFromTop - (maxTravelPx + 0.035 * scale);
+        const wiperPt = {
+          x: htTop.x + ux * wiperDistFromTop,
+          y: htTop.y + uy * wiperDistFromTop
+        };
+
+        // Upper Stanchion Tube (narrower inner slider, full 200mm visible when unladen)
+        const stanchionWidth = Math.max(5.5, 0.025 * scale);
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = stanchionWidth;
+        ctx.beginPath();
+        ctx.moveTo(htTop.x, htTop.y);
+        ctx.lineTo(wiperPt.x, wiperPt.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(htTop.x - uy * 1.5, htTop.y + ux * 1.5);
+        ctx.lineTo(wiperPt.x - uy * 1.5, wiperPt.y + ux * 1.5);
+        ctx.stroke();
+
+        // BoXXer Red Lower Leg sliding collinearly up over the stanchion
+        const lowerWidth = Math.max(10, 0.044 * scale);
+        ctx.strokeStyle = '#b91c1c';
+        ctx.lineWidth = lowerWidth;
+        ctx.beginPath();
+        ctx.moveTo(wiperPt.x, wiperPt.y);
+        ctx.lineTo(visualAxlePt.x, visualAxlePt.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = lowerWidth * 0.42;
+        ctx.beginPath();
+        ctx.moveTo(wiperPt.x, wiperPt.y);
+        ctx.lineTo(visualAxlePt.x, visualAxlePt.y);
+        ctx.stroke();
+
+        // Dust Wiper Seal Collar
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = lowerWidth + 2.5;
+        ctx.beginPath();
+        ctx.moveTo(wiperPt.x - ux * 2, wiperPt.y - uy * 2);
+        ctx.lineTo(wiperPt.x + ux * 3, wiperPt.y + uy * 3);
+        ctx.stroke();
+
+        // Sag O-Ring
+        const oRingOffset = Math.max(0, peakCompPx - compPx);
+        if (oRingOffset > 1) {
+          const oRingPt = {
+            x: wiperPt.x - ux * oRingOffset,
+            y: wiperPt.y - uy * oRingOffset
+          };
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = stanchionWidth + 2.5;
+          ctx.beginPath();
+          ctx.moveTo(oRingPt.x - ux * 1.2, oRingPt.y - uy * 1.2);
+          ctx.lineTo(oRingPt.x + ux * 1.2, oRingPt.y + uy * 1.2);
+          ctx.stroke();
+        }
+
+        // Dual Crowns
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(htTop.x - ux * 4, htTop.y - uy * 4);
+        ctx.lineTo(htTop.x + ux * 4, htTop.y + uy * 4);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(htBottom.x - ux * 4, htBottom.y - uy * 4);
+        ctx.lineTo(htBottom.x + ux * 4, htBottom.y + uy * 4);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      _drawRearShock(ctx, fwdPt, aftPt) {
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(fwdPt.x, fwdPt.y);
+        ctx.lineTo(aftPt.x, aftPt.y);
+        ctx.stroke();
+
+        const midX = fwdPt.x + (aftPt.x - fwdPt.x) * 0.56;
+        const midY = fwdPt.y + (aftPt.y - fwdPt.y) * 0.56;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(midX, midY);
+        ctx.lineTo(aftPt.x, aftPt.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      _drawRiderAndCG(ctx, localToScreen, toScreenX, toScreenY, bbScreen, stTop, htTop) {
+        const eng = this.engine;
+        const rCgScreen = {
+          x: toScreenX(eng.distanceX + eng.riderCgWorld.x),
+          y: toScreenY(eng.riderCgWorld.y)
+        };
+        const bCgScreen = {
+          x: toScreenX(eng.distanceX + eng.bikeCgWorld.x),
+          y: toScreenY(eng.bikeCgWorld.y)
+        };
+        const totalCgScreen = {
+          x: toScreenX(eng.distanceX + eng.cgWorld.x),
+          y: toScreenY(eng.cgWorld.y)
+        };
+
+        // 2-bone analytical IK solver in local bike coordinates (meters)
+        const solveTwoBoneIK = (root, target, len1, len2, bendSign = 1) => {
+          const dx = target.x - root.x;
+          const dy = target.y - root.y;
+          const maxReach = (len1 + len2) * 0.985;
+          const minReach = Math.abs(len1 - len2) + 0.02;
+          const d = Math.max(minReach, Math.min(maxReach, Math.hypot(dx, dy)));
+          const a = (len1 * len1 - len2 * len2 + d * d) / (2 * d);
+          const h = Math.sqrt(Math.max(0, len1 * len1 - a * a));
+          const ux = dx / (Math.hypot(dx, dy) || 1);
+          const uy = dy / (Math.hypot(dx, dy) || 1);
+          const nx = -uy * bendSign;
+          const ny = ux * bendSign;
+          return {
+            x: root.x + ux * a + nx * h,
+            y: root.y + uy * a + ny * h
+          };
+        };
+
+        // 95th-percentile male anthropometric segment lengths (Stature ~1.86 m)
+        // Shank (ankle-to-knee): 0.46 m | Thigh (knee-to-hip): 0.48 m
+        // Torso (hip-to-shoulder): 0.56 m | Upper Arm: 0.32 m | Forearm: 0.29 m
+        const shankLen = 0.46;
+        const thighLen = 0.48;
+        const torsoLen = 0.56;
+        const upperArmLen = 0.32;
+        const forearmLen = 0.29;
+
+        const rX = eng.params.riderCgX;
+        const rY = eng.params.riderCgY;
+
+        // Ankle sits slightly above BB pedal spindle; hip sits behind/below Rider CG
+        const ankleLocal = { x: 0.01, y: 0.06 };
+        const hipLocal = { x: rX - 0.16, y: rY - 0.12 };
+
+        // Knee bends forward (+x, bendSign = -1 relative to ankle->hip upward vector)
+        const kneeLocal = solveTwoBoneIK(ankleLocal, hipLocal, shankLen, thighLen, -1);
+
+        // Shoulder placed along fixed torso length leaning forward toward bars
+        const barLocal = { x: eng.geo.headTubeTop.x - 0.04, y: eng.geo.headTubeTop.y + 0.15 };
+        const leanAngle = Math.atan2(barLocal.y - hipLocal.y + 0.18, barLocal.x - hipLocal.x);
+        const shoulderLocal = {
+          x: hipLocal.x + Math.cos(leanAngle) * torsoLen,
+          y: hipLocal.y + Math.sin(leanAngle) * torsoLen
+        };
+
+        // Elbow bends backward (-x / down-back, bendSign = -1 relative to shoulder->bar vector)
+        const elbowLocal = solveTwoBoneIK(shoulderLocal, barLocal, upperArmLen, forearmLen, -1);
+
+        // Neck & full-face helmet proportional to 95th-percentile stature
+        const headLocal = {
+          x: shoulderLocal.x + Math.cos(leanAngle - 0.18) * 0.21,
+          y: shoulderLocal.y + Math.sin(leanAngle - 0.18) * 0.21 + 0.05
+        };
+
+        const anklePt = localToScreen(ankleLocal.x, ankleLocal.y);
+        const kneePt = localToScreen(kneeLocal.x, kneeLocal.y);
+        const hipPt = localToScreen(hipLocal.x, hipLocal.y);
+        const shoulderPt = localToScreen(shoulderLocal.x, shoulderLocal.y);
+        const elbowPt = localToScreen(elbowLocal.x, elbowLocal.y);
+        const barPt = localToScreen(barLocal.x, barLocal.y);
+        const headPt = localToScreen(headLocal.x, headLocal.y);
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Lower body: Ankle -> Knee (0.46m) -> Hip (0.48m)
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
+        ctx.lineWidth = 7.5;
+        ctx.beginPath();
+        ctx.moveTo(anklePt.x, anklePt.y);
+        ctx.lineTo(kneePt.x, kneePt.y);
+        ctx.lineTo(hipPt.x, hipPt.y);
+        ctx.stroke();
+
+        // Torso: Hip -> Shoulder (0.56m)
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(hipPt.x, hipPt.y);
+        ctx.lineTo(shoulderPt.x, shoulderPt.y);
+        ctx.stroke();
+
+        // Arm: Shoulder -> Elbow (0.32m) -> Handlebar (0.29m)
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
+        ctx.lineWidth = 6.5;
+        ctx.beginPath();
+        ctx.moveTo(shoulderPt.x, shoulderPt.y);
+        ctx.lineTo(elbowPt.x, elbowPt.y);
+        ctx.lineTo(barPt.x, barPt.y);
+        ctx.stroke();
+
+        // DH Full-Face Helmet Silhouette
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.34)';
+        ctx.beginPath();
+        ctx.arc(headPt.x, headPt.y, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (this.showVectors) {
+          // Dashed line connecting Bike CG <-> Total CG <-> Rider CG
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(bCgScreen.x, bCgScreen.y);
+          ctx.lineTo(totalCgScreen.x, totalCgScreen.y);
+          ctx.lineTo(rCgScreen.x, rCgScreen.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          this._drawCgTarget(ctx, bCgScreen.x, bCgScreen.y, 6, '#38bdf8', 'BIKE CG', 8, 4);
+          this._drawCgTarget(ctx, rCgScreen.x, rCgScreen.y, 6, '#a78bfa', 'RIDER CG', 8, -4);
+          this._drawCgTarget(ctx, totalCgScreen.x, totalCgScreen.y, 8.5, '#fbbf24', 'TOTAL CG', 11, 3);
+        }
+        ctx.restore();
+      }
+
+      _drawCgTarget(ctx, x, y, r, color, label, offsetX, offsetY) {
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x - r, y); ctx.lineTo(x + r, y);
+        ctx.moveTo(x, y - r); ctx.lineTo(x, y + r);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+        ctx.fillText(label, x + offsetX, y + offsetY);
+        ctx.restore();
+      }
+
+      _drawForceVector(ctx, origin, forceN, color) {
+        if (forceN <= 5) return;
+        const len = Math.min(130, forceN * 0.045);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(origin.x, origin.y);
+        ctx.lineTo(origin.x, origin.y - len);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(origin.x, origin.y - len - 6);
+        ctx.lineTo(origin.x - 4.5, origin.y - len + 2);
+        ctx.lineTo(origin.x + 4.5, origin.y - len + 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // [MODULE 7: TELEMETRY CHARTS RENDERER (TIME-SERIES + BYB DYNAMIC BALANCE)]
+    // =========================================================================
+    class TelemetryCharts {
+      constructor(engine) {
+        this.engine = engine;
+        this.timeCanvas = document.getElementById('timeChart');
+        this.bybCanvas = document.getElementById('bybChart');
+        this.distCanvas = document.getElementById('distChart');
+        this.velPosCanvas = document.getElementById('velPosChart');
+        this.lrCanvas = document.getElementById('leverageChart');
+
+        this.activePlot = 'byb';
+        this.velMode = 'both';
+        this.bybXMode = 'abs';
+        this.bybChartType = 'scatter';
+        this.bybPointSize = 2.5;
+
+        this.distChartType = 'area';
+        this.distMarkerMode = 'median';
+        this.distDir = 'comp';
+      }
+
+      renderAll() {
+        this.renderTimeSeries();
+        if (this.activePlot === 'byb') {
+          this.renderBYBDynamicBalance();
+        } else if (this.activePlot === 'posdist' || this.activePlot === 'veldist' || this.activePlot === 'strokedist') {
+          this.renderBYBDistribution(this.activePlot);
+        } else if (this.activePlot === 'velpos') {
+          this.renderVelVsPos();
+        } else if (this.activePlot === 'leverage') {
+          this.renderLeverageCurve();
+        }
+      }
+
+      renderTimeSeries() {
+        const canvas = this.timeCanvas;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w <= 0 || h <= 0) return;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 42, padR = 38, padT = 16, padB = 24;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        if (plotW <= 10 || plotH <= 10) return;
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#64748b';
+
+        for (let pct = 0; pct <= 100; pct += 25) {
+          const y = padT + plotH - (pct / 100) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.stroke();
+          ctx.fillText(`${pct}%`, 6, y + 3);
+        }
+
+        const hist = this.engine.timeHistory;
+        if (hist.length < 2) return;
+
+        const maxN = this.engine.maxTimeSamples;
+        const drawLine = (key, color, mapY, lineWidth = 2) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lineWidth;
+          ctx.beginPath();
+          for (let i = 0; i < hist.length; i++) {
+            const x = padL + ((maxN - hist.length + i) / (maxN - 1)) * plotW;
+            const y = mapY(hist[i][key]);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        };
+
+        drawLine('fPct', '#22d3ee', v => padT + plotH - (Math.min(100, Math.max(0, v)) / 100) * plotH, 2.2);
+        drawLine('rPct', '#f97316', v => padT + plotH - (Math.min(100, Math.max(0, v)) / 100) * plotH, 2.2);
+        drawLine('pitchDeg', '#10b981', v => {
+          const clamped = Math.max(-18, Math.min(18, v));
+          return padT + plotH * 0.5 - (clamped / 18) * (plotH * 0.45);
+        }, 1.5);
+
+        ctx.fillStyle = '#10b981';
+        ctx.fillText('+18°', w - 34, padT + 10);
+        ctx.fillText('0°', w - 26, padT + plotH * 0.5 + 3);
+        ctx.fillText('-18°', w - 34, padT + plotH);
+      }
+
+      renderBYBDynamicBalance() {
+        const canvas = this.bybCanvas;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w <= 0 || h <= 0) return;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 56, padR = 32, padT = 36, padB = 46;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        if (plotW <= 20 || plotH <= 20) return;
+
+        // Authentic BYB Dynamic Balance Axes:
+        // X-axis: Stroke length (%) from 0 to 100
+        // Y-axis: Peak shaft velocity (in/s) from -100 (Rebound, downward) through 0.0 to +240 (Compression, upward)
+        const maxStroke = 100;
+        const maxCompVel = 240;
+        const maxRebVel = 100;
+        const totalVelSpan = maxCompVel + maxRebVel;
+
+        const xToPx = (strokePct) => {
+          const s = Math.min(maxStroke, Math.max(0, strokePct));
+          return padL + (s / maxStroke) * plotW;
+        };
+        const yToPx = (signedVelInS) => {
+          const clamped = Math.max(-maxRebVel, Math.min(maxCompVel, signedVelInS));
+          return padT + ((maxCompVel - clamped) / totalVelSpan) * plotH;
+        };
+
+        const zeroY = yToPx(0);
+        const x30 = xToPx(30);
+        const x70 = xToPx(70);
+
+        // Subtle BYB Zone Gradients: Small bumps (0-30%), Mid bumps (30-70%), Big hits (70-100%)
+        const gSmall = ctx.createLinearGradient(padL, padT, x30, padT);
+        gSmall.addColorStop(0, 'rgba(161, 130, 58, 0.14)');
+        gSmall.addColorStop(1, 'rgba(16, 185, 129, 0.08)');
+        ctx.fillStyle = gSmall;
+        ctx.fillRect(padL, padT, x30 - padL, plotH);
+
+        const gMid = ctx.createLinearGradient(x30, padT, x70, padT);
+        gMid.addColorStop(0, 'rgba(16, 185, 129, 0.10)');
+        gMid.addColorStop(0.5, 'rgba(16, 185, 129, 0.16)');
+        gMid.addColorStop(1, 'rgba(30, 41, 59, 0.10)');
+        ctx.fillStyle = gMid;
+        ctx.fillRect(x30, padT, x70 - x30, plotH);
+
+        const gBig = ctx.createLinearGradient(x70, padT, padL + plotW, padT);
+        gBig.addColorStop(0, 'rgba(30, 41, 59, 0.10)');
+        gBig.addColorStop(1, 'rgba(185, 28, 28, 0.22)');
+        ctx.fillStyle = gBig;
+        ctx.fillRect(x70, padT, padL + plotW - x70, plotH);
+
+        // Vertical dashed zone boundaries at 30% and 70%
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x30, padT); ctx.lineTo(x30, padT + plotH);
+        ctx.moveTo(x70, padT); ctx.lineTo(x70, padT + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        // Horizontal Y-axis gridlines & labels
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.lineWidth = 1;
+        const yTicks = [240, 160, 80, 0, -80];
+        for (const yt of yTicks) {
+          const y = yToPx(yt);
+          ctx.strokeStyle = yt === 0 ? 'rgba(226, 232, 240, 0.38)' : 'rgba(148, 163, 184, 0.14)';
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = yt === 0 ? '#e2e8f0' : '#94a3b8';
+          ctx.fillText(yt.toFixed(1), 8, y + 4);
+        }
+
+        // Vertical X-axis gridlines & labels (0, 20, 40, 60, 80, 100)
+        const xTicks = [0, 20, 40, 60, 80, 100];
+        for (const xt of xTicks) {
+          const x = xToPx(xt);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${xt}`, x, padT + plotH + 17);
+          ctx.textAlign = 'left';
+        }
+
+        // Gather events with signed Y velocity (+ for compression, - for rebound)
+        const events = this.engine.bybAnalyzer.events;
+        const fCompSigned = events.frontComp.map(e => ({ strokePct: e.strokePct, signedVel: e.peakVelInS }));
+        const fRebSigned = events.frontReb.map(e => ({ strokePct: e.strokePct, signedVel: -e.peakVelInS }));
+        const rCompSigned = events.rearComp.map(e => ({ strokePct: e.strokePct, signedVel: e.peakVelInS }));
+        const rRebSigned = events.rearReb.map(e => ({ strokePct: e.strokePct, signedVel: -e.peakVelInS }));
+
+        const fAll = [...fCompSigned, ...fRebSigned];
+        const rAll = [...rCompSigned, ...rRebSigned];
+        const allEvents = [...fAll, ...rAll];
+
+        // Zone event counts & percentages (Small bumps <30%, Mid bumps 30-70%, Big hits >=70%)
+        let smallCnt = 0, midCnt = 0, bigCnt = 0;
+        for (let i = 0; i < allEvents.length; i++) {
+          const s = allEvents[i].strokePct;
+          if (s < 30) smallCnt++;
+          else if (s < 70) midCnt++;
+          else bigCnt++;
+        }
+        const totalCnt = allEvents.length || 1;
+        const smallPct = allEvents.length ? ((smallCnt / totalCnt) * 100).toFixed(1) : '0.0';
+        const midPct = allEvents.length ? ((midCnt / totalCnt) * 100).toFixed(1) : '0.0';
+        const bigPct = allEvents.length ? ((bigCnt / totalCnt) * 100).toFixed(1) : '0.0';
+
+        ctx.textAlign = 'center';
+        ctx.font = '600 11px "Inter", sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('Small bumps', (padL + x30) * 0.5, padT + 15);
+        ctx.fillText('Mid bumps', (x30 + x70) * 0.5, padT + 15);
+        ctx.fillText('Big hits', (x70 + padL + plotW) * 0.5, padT + 15);
+
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`${smallPct}% · ${smallCnt} counts`, (padL + x30) * 0.5, padT + 29);
+        ctx.fillText(`${midPct}% · ${midCnt} counts`, (x30 + x70) * 0.5, padT + 29);
+        ctx.fillText(`${bigPct}% · ${bigCnt} counts`, (x70 + padL + plotW) * 0.5, padT + 29);
+        ctx.textAlign = 'left';
+
+        // Linear Regressions (Signed Y: +slope for compression, -slope for rebound)
+        const regFComp = BYBTelemetryAnalyzer.computeLinearRegression(fCompSigned, 'strokePct', 'signedVel');
+        const regFReb = BYBTelemetryAnalyzer.computeLinearRegression(fRebSigned, 'strokePct', 'signedVel');
+        const regRComp = BYBTelemetryAnalyzer.computeLinearRegression(rCompSigned, 'strokePct', 'signedVel');
+        const regRReb = BYBTelemetryAnalyzer.computeLinearRegression(rRebSigned, 'strokePct', 'signedVel');
+
+        document.getElementById('bybFrontCompSlope').textContent = regFComp.slope.toFixed(2);
+        document.getElementById('bybFrontRebSlope').textContent = regFReb.slope.toFixed(2);
+        document.getElementById('bybRearCompSlope').textContent = regRComp.slope.toFixed(2);
+        document.getElementById('bybRearRebSlope').textContent = regRReb.slope.toFixed(2);
+
+        const dComp = regFComp.slope - regRComp.slope;
+        const dReb = regFReb.slope - regRReb.slope;
+        const elDeltaReb = document.getElementById('bybDeltaReb');
+        const elDeltaComp = document.getElementById('bybDeltaComp');
+        elDeltaComp.textContent = `${dComp >= 0 ? '+' : ''}${dComp.toFixed(2)}`;
+        elDeltaReb.textContent = `${dReb >= 0 ? '+' : ''}${dReb.toFixed(2)}`;
+
+        elDeltaComp.className = `text-right px-1.5 py-0.5 rounded font-semibold ml-1 border ${
+          Math.abs(dComp) <= 0.35
+            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+            : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+        }`;
+        elDeltaReb.className = `text-right px-1.5 py-0.5 rounded font-semibold ml-1 border ${
+          Math.abs(dReb) <= 0.35
+            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+            : 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+        }`;
+
+        document.getElementById('bybEventCount').textContent = `${allEvents.length} events`;
+
+        // Scatter or Heatmap Density Rendering
+        if (this.bybChartType === 'heatmap') {
+          this._renderBYBHeatmap(ctx, fAll, rAll, xToPx, yToPx);
+        } else {
+          const ptR = this.bybPointSize;
+
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+          for (let i = 0; i < rAll.length; i++) {
+            const p = rAll[i];
+            ctx.beginPath();
+            ctx.arc(xToPx(p.strokePct), yToPx(p.signedVel), ptR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.85)';
+          for (let i = 0; i < fAll.length; i++) {
+            const p = fAll[i];
+            ctx.beginPath();
+            ctx.arc(xToPx(p.strokePct), yToPx(p.signedVel), ptR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // OLS Linear Trendlines across 0..100% stroke
+        const drawTrend = (reg, color, badgeText = null, badgeYOffset = 0) => {
+          if (reg.count < 2) return;
+          const xStart = 0;
+          const xEnd = 100;
+          const yStart = Math.max(-maxRebVel, Math.min(maxCompVel, reg.intercept + reg.slope * xStart));
+          const yEnd = Math.max(-maxRebVel, Math.min(maxCompVel, reg.intercept + reg.slope * xEnd));
+
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(xToPx(xStart), yToPx(yStart));
+          ctx.lineTo(xToPx(xEnd), yToPx(yEnd));
+          ctx.stroke();
+
+          if (badgeText !== null) {
+            const bx = padL + plotW - 42;
+            const by = Math.max(padT + 4, Math.min(padT + plotH - 18, yToPx(yEnd) + badgeYOffset));
+            ctx.fillStyle = '#090d16';
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.fillRect(bx, by, 40, 16);
+            ctx.strokeRect(bx, by, 40, 16);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(badgeText, bx + 20, by + 11);
+            ctx.textAlign = 'left';
+          }
+          ctx.restore();
+        };
+
+        const compPctDiff = Math.abs(regRComp.slope) > 0.05
+          ? `${dComp >= 0 ? '+' : ''}${Math.round((dComp / Math.abs(regRComp.slope)) * 100)}%`
+          : null;
+        const rebPctDiff = Math.abs(regRReb.slope) > 0.05
+          ? `${dReb >= 0 ? '+' : ''}${Math.round((dReb / Math.abs(regRReb.slope)) * 100)}%`
+          : null;
+
+        drawTrend(regRReb, '#f8fafc', rebPctDiff, -8);
+        drawTrend(regRComp, '#f8fafc', compPctDiff, -8);
+        drawTrend(regFReb, '#10b981');
+        drawTrend(regFComp, '#10b981');
+
+        // COMPRESSION (top-right) & REBOUND (bottom-right) Badges matching BYB app
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('COMPRESSION', padL + plotW - 50, padT + 15);
+        ctx.fillStyle = '#f87171';
+        ctx.fillText('REBOUND', padL + plotW - 50, padT + plotH - 8);
+        ctx.textAlign = 'left';
+
+        // Axis Titles
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 11px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Stroke length (%)', padL + plotW * 0.5, h - 10);
+        ctx.textAlign = 'left';
+
+        ctx.save();
+        ctx.translate(14, padT + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText('Peak shaft velocity (in/s)', 0, 0);
+        ctx.restore();
+      }
+
+      _renderBYBHeatmap(ctx, fAll, rAll, xToPx, yToPx) {
+        const cellR = 14;
+        for (let i = 0; i < rAll.length; i++) {
+          const p = rAll[i];
+          const cx = xToPx(p.strokePct);
+          const cy = yToPx(p.signedVel);
+          const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, cellR);
+          grad.addColorStop(0, 'rgba(248, 250, 252, 0.16)');
+          grad.addColorStop(1, 'rgba(248, 250, 252, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, cellR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let i = 0; i < fAll.length; i++) {
+          const p = fAll[i];
+          const cx = xToPx(p.strokePct);
+          const cy = yToPx(p.signedVel);
+          const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, cellR);
+          grad.addColorStop(0, 'rgba(16, 185, 129, 0.20)');
+          grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, cellR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      static computeDistributionStats(arr, filterFn = null) {
+        const vals = filterFn ? arr.filter(filterFn).map(Math.abs) : arr.slice();
+        if (vals.length === 0) return { med: 0, peak: 0, p95: 0, count: 0 };
+        vals.sort((a, b) => a - b);
+        const n = vals.length;
+        const med = vals[Math.floor(n * 0.5)];
+        const p95 = vals[Math.min(n - 1, Math.floor(n * 0.95))];
+        const peak = vals[n - 1];
+        return { med, peak, p95, count: n };
+      }
+
+      renderBYBDistribution(mode) {
+        const canvas = this.distCanvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w <= 0 || h <= 0) return;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const analyzer = this.engine.bybAnalyzer;
+        const isCompDir = this.distDir === 'comp';
+        let fVals = [], rVals = [], minX = 0, maxX = 100, xLabel = 'Wheel travel (%)', unit = '%', numBins = 40;
+
+        if (mode === 'posdist') {
+          fVals = analyzer.distSamples.frontPos;
+          rVals = analyzer.distSamples.rearPos;
+          minX = 0; maxX = 100; xLabel = 'Wheel travel (%)'; unit = '%'; numBins = 40;
+        } else if (mode === 'veldist') {
+          fVals = analyzer.distSamples.frontVelInS;
+          rVals = analyzer.distSamples.rearVelInS;
+          minX = -60; maxX = 60; xLabel = 'Shaft velocity (in/s)'; unit = 'in/s'; numBins = 48;
+        } else {
+          fVals = [
+            ...analyzer.events.frontReb.map(e => -e.strokePct),
+            ...analyzer.events.frontComp.map(e => e.strokePct)
+          ];
+          rVals = [
+            ...analyzer.events.rearReb.map(e => -e.strokePct),
+            ...analyzer.events.rearComp.map(e => e.strokePct)
+          ];
+          minX = -70; maxX = 70; xLabel = 'Stroke length (%)'; unit = '%'; numBins = 42;
+        }
+
+        document.getElementById('distUnitLabel').textContent = unit;
+
+        const dirFilter = mode === 'posdist' ? null : (v => (isCompDir ? v > 0.2 : v < -0.2));
+        const fStats = TelemetryCharts.computeDistributionStats(fVals, dirFilter);
+        const rStats = TelemetryCharts.computeDistributionStats(rVals, dirFilter);
+
+        const fmt = (v) => mode === 'veldist' ? v.toFixed(1) : Math.round(v).toString();
+        document.getElementById('distFrontMed').textContent = fmt(fStats.med);
+        document.getElementById('distFrontPeak').textContent = fmt(fStats.peak);
+        document.getElementById('distFrontP95').textContent = fmt(fStats.p95);
+
+        document.getElementById('distRearMed').textContent = fmt(rStats.med);
+        document.getElementById('distRearPeak').textContent = fmt(rStats.peak);
+        document.getElementById('distRearP95').textContent = fmt(rStats.p95);
+
+        const dMed = fStats.med - rStats.med;
+        const dPeak = fStats.peak - rStats.peak;
+        const dP95 = fStats.p95 - rStats.p95;
+        document.getElementById('distDeltaMed').textContent = `${dMed >= 0 ? '+' : ''}${dMed.toFixed(1)}`;
+        document.getElementById('distDeltaPeak').textContent = `${dPeak >= 0 ? '+' : ''}${dPeak.toFixed(1)}`;
+        document.getElementById('distDeltaP95').textContent = `${dP95 >= 0 ? '+' : ''}${dP95.toFixed(1)}`;
+        document.getElementById('distSampleCount').textContent = (fVals.length + rVals.length).toLocaleString();
+
+        const buildBins = (arr) => {
+          const bins = new Array(numBins).fill(0);
+          if (arr.length === 0) return bins;
+          const span = maxX - minX;
+          for (let i = 0; i < arr.length; i++) {
+            const clamped = Math.max(minX, Math.min(maxX - 1e-6, arr[i]));
+            const idx = Math.floor(((clamped - minX) / span) * numBins);
+            bins[idx]++;
+          }
+          for (let i = 0; i < numBins; i++) bins[i] = (bins[i] / arr.length) * 100;
+          return bins;
+        };
+
+        const fBins = buildBins(fVals);
+        const rBins = buildBins(rVals);
+        const maxPct = Math.max(12, Math.ceil(Math.max(...fBins, ...rBins) / 6) * 6);
+
+        const padL = 48, padR = 24, padT = 34, padB = 46;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        if (plotW <= 20 || plotH <= 20) return;
+
+        const xToPx = (val) => padL + ((val - minX) / (maxX - minX)) * plotW;
+        const yToPx = (pct) => padT + plotH - (Math.min(maxPct, pct) / maxPct) * plotH;
+
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.lineWidth = 1;
+        for (let step = 0; step <= 4; step++) {
+          const yt = (maxPct / 4) * step;
+          const y = yToPx(yt);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.stroke();
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(yt.toFixed(1), 8, y + 4);
+        }
+
+        const xTicks = mode === 'posdist' ? [0, 25, 50, 75, 100] : [minX, minX * 0.5, 0, maxX * 0.5, maxX];
+        for (const xt of xTicks) {
+          const x = xToPx(xt);
+          ctx.strokeStyle = xt === 0 && minX < 0 ? 'rgba(226, 232, 240, 0.32)' : 'rgba(148, 163, 184, 0.14)';
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + plotH);
+          ctx.stroke();
+          ctx.fillStyle = '#94a3b8';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${xt}`, x, padT + plotH + 17);
+          ctx.textAlign = 'left';
+        }
+
+        const binW = plotW / numBins;
+        const renderSeries = (bins, strokeCol, fillCol, isFront) => {
+          if (this.distChartType === 'bars') {
+            ctx.fillStyle = fillCol;
+            const offset = isFront ? 1 : binW * 0.45;
+            const barW = Math.max(2, binW * 0.48);
+            for (let i = 0; i < numBins; i++) {
+              const y = yToPx(bins[i]);
+              ctx.fillRect(padL + i * binW + offset, y, barW, padT + plotH - y);
+            }
+            return;
+          }
+
+          ctx.beginPath();
+          for (let i = 0; i < numBins; i++) {
+            const cx = padL + (i + 0.5) * binW;
+            const cy = yToPx(bins[i]);
+            if (i === 0) ctx.moveTo(cx, cy);
+            else ctx.lineTo(cx, cy);
+          }
+
+          if (this.distChartType === 'area') {
+            ctx.save();
+            ctx.lineTo(padL + plotW - binW * 0.5, padT + plotH);
+            ctx.lineTo(padL + binW * 0.5, padT + plotH);
+            ctx.closePath();
+            ctx.fillStyle = fillCol;
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        };
+
+        renderSeries(rBins, '#f8fafc', 'rgba(248, 250, 252, 0.14)', false);
+        renderSeries(fBins, '#10b981', 'rgba(16, 185, 129, 0.22)', true);
+
+        const drawMarker = (rawVal, color, tagPrefix, rowOffset) => {
+          const signedVal = mode === 'posdist' ? rawVal : (isCompDir ? rawVal : -rawVal);
+          const mx = Math.max(padL, Math.min(padL + plotW, xToPx(signedVal)));
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(mx, padT);
+          ctx.lineTo(mx, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const label = `${tagPrefix} · ${fmt(signedVal)}${unit}`;
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          const tw = ctx.measureText(label).width + 10;
+          const bx = Math.max(padL + 2, Math.min(padL + plotW - tw - 2, mx - tw * 0.5));
+          const by = padT + 4 + rowOffset * 18;
+
+          ctx.fillStyle = '#090d16';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1;
+          ctx.fillRect(bx, by, tw, 15);
+          ctx.strokeRect(bx, by, tw, 15);
+          ctx.fillStyle = color;
+          ctx.fillText(label, bx + 5, by + 11);
+          ctx.restore();
+        };
+
+        const mKey = this.distMarkerMode === 'p95' ? 'p95' : (this.distMarkerMode === 'peak' ? 'peak' : 'med');
+        const mTag = this.distMarkerMode === 'p95' ? '95TH' : (this.distMarkerMode === 'peak' ? 'PEAK' : 'MED');
+        drawMarker(fStats[mKey], '#10b981', mTag, 0);
+        drawMarker(rStats[mKey], '#f8fafc', mTag, 1);
+
+        if (mode !== 'posdist') {
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#f87171';
+          ctx.fillText('← REBOUND  Wheel extending', padL + 8, h - 10);
+          ctx.fillStyle = '#38bdf8';
+          ctx.textAlign = 'right';
+          ctx.fillText('Wheel compressing  COMPRESSION →', padL + plotW - 8, h - 10);
+          ctx.textAlign = 'left';
+        }
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 11px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(xLabel, padL + plotW * 0.5, h - 10);
+        ctx.textAlign = 'left';
+      }
+
+      renderVelVsPos() {
+        const canvas = this.velPosCanvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w <= 0 || h <= 0) return;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 54, padR = 24, padT = 28, padB = 34;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        if (plotW <= 20 || plotH <= 20) return;
+
+        const maxVelMmS = 2200;
+        const midY = padT + plotH * 0.5;
+
+        // Key travel region bands
+        const x30 = padL + 0.30 * plotW;
+        const x70 = padL + 0.70 * plotW;
+
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.04)';
+        ctx.fillRect(padL, padT, x30 - padL, plotH);
+
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
+        ctx.fillRect(x30, padT, x70 - x30, plotH);
+
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.06)';
+        ctx.fillRect(x70, padT, padL + plotW - x70, plotH);
+
+        // Region divider lines & labels
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.beginPath();
+        ctx.moveTo(x30, padT); ctx.lineTo(x30, padT + plotH);
+        ctx.moveTo(x70, padT); ctx.lineTo(x70, padT + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(103, 232, 249, 0.75)';
+        ctx.fillText('SAG / SMALL BUMP (0-30%)', (padL + x30) * 0.5, padT + 14);
+        ctx.fillStyle = 'rgba(110, 231, 183, 0.75)';
+        ctx.fillText('MID-STROKE SUPPORT (30-70%)', (x30 + x70) * 0.5, padT + 14);
+        ctx.fillStyle = 'rgba(253, 186, 116, 0.80)';
+        ctx.fillText('DEEP STROKE / BOTTOM-OUT', (x70 + padL + plotW) * 0.5, padT + 14);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.70)';
+        ctx.fillText('HSC / LSC COMPRESSION (+)', padL + 8, padT + 30);
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.70)';
+        ctx.fillText('LSR / HSR REBOUND (-)', padL + 8, padT + plotH - 10);
+
+        // Gridlines
+        ctx.strokeStyle = '#1e293b';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.lineWidth = 1;
+
+        for (let v = -2000; v <= 2000; v += 1000) {
+          const y = midY - (v / maxVelMmS) * (plotH * 0.5);
+          ctx.strokeStyle = v === 0 ? 'rgba(226, 232, 240, 0.35)' : '#1e293b';
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.stroke();
+          ctx.fillText(`${v}`, 8, y + 3);
+        }
+
+        for (let pct = 0; pct <= 100; pct += 20) {
+          const x = padL + (pct / 100) * plotW;
+          ctx.strokeStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + plotH);
+          ctx.stroke();
+          ctx.fillText(`${pct}%`, x - 10, padT + plotH + 16);
+        }
+
+        const hist = this.engine.velPosHistory;
+        if (hist.length === 0) return;
+
+        for (let i = 0; i < hist.length; i++) {
+          const pt = hist[i];
+          const alpha = 0.15 + 0.85 * (i / hist.length);
+
+          if (this.velMode === 'both' || this.velMode === 'front') {
+            const xF = padL + (Math.min(100, pt.fPct) / 100) * plotW;
+            const yF = midY - (Math.max(-maxVelMmS, Math.min(maxVelMmS, pt.fVelMmS)) / maxVelMmS) * (plotH * 0.5);
+            ctx.fillStyle = `rgba(34, 211, 238, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(xF, yF, i === hist.length - 1 ? 5 : 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (this.velMode === 'both' || this.velMode === 'rear') {
+            const xR = padL + (Math.min(100, pt.rPct) / 100) * plotW;
+            const yR = midY - (Math.max(-maxVelMmS, Math.min(maxVelMmS, pt.rVelMmS)) / maxVelMmS) * (plotH * 0.5);
+            ctx.fillStyle = `rgba(249, 115, 22, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(xR, yR, i === hist.length - 1 ? 5 : 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      renderLeverageCurve() {
+        const canvas = this.lrCanvas;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w <= 0 || h <= 0) return;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 48, padR = 24, padT = 20, padB = 32;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        if (plotW <= 10 || plotH <= 10) return;
+
+        const minLr = 2.3, maxLr = 3.3;
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.lineWidth = 1;
+
+        for (let lr = 2.4; lr <= 3.21; lr += 0.2) {
+          const y = padT + plotH - ((lr - minLr) / (maxLr - minLr)) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.stroke();
+          ctx.fillText(lr.toFixed(1), 10, y + 3);
+        }
+
+        for (let mm = 0; mm <= 200; mm += 40) {
+          const x = padL + (mm / 200) * plotW;
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + plotH);
+          ctx.stroke();
+          ctx.fillText(`${mm}mm`, x - 14, padT + plotH + 15);
+        }
+
+        const kin = this.engine.kinematics;
+        ctx.strokeStyle = '#f97316';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const travelM = (i / 100) * 0.200;
+          const lr = kin.getLeverageRatio(travelM);
+          const x = padL + (i / 100) * plotW;
+          const y = padT + plotH - ((lr - minLr) / (maxLr - minLr)) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        const curTravel = Math.max(0, Math.min(0.200, this.engine.rearWheelTravel));
+        const curLr = kin.getLeverageRatio(curTravel);
+        const cx = padL + (curTravel / 0.200) * plotW;
+        const cy = padT + plotH - ((curLr - minLr) / (maxLr - minLr)) * plotH;
+
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillText(`${(curTravel * 1000).toFixed(0)}mm @ ${curLr.toFixed(2)}:1`, Math.min(w - 135, cx + 10), cy - 8);
+      }
+    }
+
+    // =========================================================================
+    // [MODULE 8: APPLICATION CONTROLLER & FIXED-TIMESTEP 1000Hz LOOP]
+    // =========================================================================
+    let engine, renderer, charts;
+
+    function syncCanvasResolution(canvas) {
+      if (!canvas) return;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w > 0 && h > 0 && (canvas.width !== w || canvas.height !== h)) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+
+    function resizeAllCanvases() {
+      syncCanvasResolution(document.getElementById('simCanvas'));
+      syncCanvasResolution(document.getElementById('timeChart'));
+      syncCanvasResolution(document.getElementById('bybChart'));
+      syncCanvasResolution(document.getElementById('distChart'));
+      syncCanvasResolution(document.getElementById('velPosChart'));
+      syncCanvasResolution(document.getElementById('leverageChart'));
+      if (renderer) renderer.render();
+      if (charts) charts.renderAll();
+    }
+
+    function syncStaticReadouts() {
+      const p = engine.params;
+      document.getElementById('valFrontLsc').textContent = `${p.frontLsc} / 18 clicks`;
+      document.getElementById('valFrontHsc').textContent = `${p.frontHsc} / 5 clicks`;
+      document.getElementById('valFrontReb').textContent = `${p.frontReb} / 20 clicks`;
+
+      document.getElementById('valRearLsc').textContent = `${p.rearLsc} / 18 clicks`;
+      document.getElementById('valRearHsc').textContent = `${p.rearHsc} / 5 clicks`;
+      document.getElementById('valRearReb').textContent = `${p.rearReb} / 20 clicks`;
+
+      document.getElementById('valCgX').textContent = `${p.riderCgX >= 0 ? '+' : ''}${Math.round(p.riderCgX * 1000)} mm`;
+      document.getElementById('valCgY').textContent = `${Math.round(p.riderCgY * 1000)} mm`;
+
+      document.getElementById('valSpeed').textContent = `${p.speed.toFixed(1)} m/s`;
+      document.getElementById('valAmp').textContent = `${Math.round(engine.terrain.amplitudeM * 1000)} mm`;
+      document.getElementById('valWave').textContent = `${engine.terrain.wavelengthM.toFixed(1)} m`;
+
+      const eq = engine.computeStaticEquilibrium();
+      document.getElementById('badgeFrontSag').textContent = `Static Sag: ${eq.frontSagPct.toFixed(1)}%`;
+      document.getElementById('badgeRearSag').textContent = `Static Sag: ${eq.rearSagPct.toFixed(1)}%`;
+
+      engine.updateKinematicsAndCG(true);
+    }
+
+    function updateHUD() {
+      const fPct = Math.max(0, Math.min(100, (engine.frontTravel / 0.200) * 100));
+      const rPct = Math.max(0, Math.min(100, (engine.rearWheelTravel / 0.200) * 100));
+      const pitchDeg = (engine.pitch * 180) / Math.PI;
+      const lr = engine.currentLr || engine.kinematics.getLeverageRatio(engine.rearWheelTravel);
+
+      document.getElementById('hudForkBar').style.height = `${fPct.toFixed(1)}%`;
+      document.getElementById('hudForkPct').textContent = `${Math.round(fPct)}%`;
+      document.getElementById('hudRearBar').style.height = `${rPct.toFixed(1)}%`;
+      document.getElementById('hudRearPct').textContent = `${Math.round(rPct)}%`;
+
+      document.getElementById('hudSpeed').textContent = `${engine.params.speed.toFixed(1)} m/s (${(engine.params.speed * 3.6).toFixed(1)} km/h)`;
+      document.getElementById('hudWeightDist').textContent = `${engine.staticFrontWeightPct.toFixed(1)}% F / ${engine.staticRearWeightPct.toFixed(1)}% R`;
+      document.getElementById('hudPitchLr').textContent = `${pitchDeg >= 0 ? '+' : ''}${pitchDeg.toFixed(1)}° // ${lr.toFixed(2)}:1`;
+      document.getElementById('lrLiveBadge').textContent = `LR: ${lr.toFixed(2)}:1`;
+
+      document.getElementById('airborneBadge').classList.toggle('invisible', !engine.airborne);
+    }
+
+    function applyPreset(name) {
+      const presets = {
+        balanced: { frontPsi: 96, frontLsc: 8, frontHsc: 3, frontReb: 10, rearPsi: 185, rearLsc: 9, rearHsc: 3, rearReb: 11, riderCgX: 0.12 },
+        plush:    { frontPsi: 84, frontLsc: 4, frontHsc: 1, frontReb: 7,  rearPsi: 165, rearLsc: 5, rearHsc: 1, rearReb: 8,  riderCgX: 0.10 },
+        firm:     { frontPsi: 112, frontLsc: 14, frontHsc: 5, frontReb: 14, rearPsi: 210, rearLsc: 15, rearHsc: 5, rearReb: 15, riderCgX: 0.14 },
+        noseHeavy:{ frontPsi: 78, frontLsc: 3, frontHsc: 1, frontReb: 13, rearPsi: 205, rearLsc: 14, rearHsc: 4, rearReb: 7,  riderCgX: 0.24 }
+      };
+      const cfg = presets[name];
+      if (!cfg) return;
+
+      Object.assign(engine.params, cfg);
+      document.getElementById('inFrontPsi').value = cfg.frontPsi;
+      document.getElementById('inFrontLsc').value = cfg.frontLsc;
+      document.getElementById('inFrontHsc').value = cfg.frontHsc;
+      document.getElementById('inFrontReb').value = cfg.frontReb;
+
+      document.getElementById('inRearPsi').value = cfg.rearPsi;
+      document.getElementById('inRearLsc').value = cfg.rearLsc;
+      document.getElementById('inRearHsc').value = cfg.rearHsc;
+      document.getElementById('inRearReb').value = cfg.rearReb;
+
+      document.getElementById('inCgX').value = Math.round(cfg.riderCgX * 1000);
+
+      syncStaticReadouts();
+      engine.resetBike(0);
+      engine.clearTelemetry();
+    }
+
+    function bindUIEvents() {
+      const bindInput = (id, handler) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value);
+          if (!Number.isNaN(val)) {
+            handler(val);
+            syncStaticReadouts();
+          }
+        });
+      };
+
+      const bindClick = (id, handler) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', handler);
+      };
+
+      bindInput('inFrontPsi', v => engine.params.frontPsi = Math.max(30, Math.min(250, v)));
+      bindInput('inFrontLsc', v => engine.params.frontLsc = v);
+      bindInput('inFrontHsc', v => engine.params.frontHsc = v);
+      bindInput('inFrontReb', v => engine.params.frontReb = v);
+
+      bindInput('inRearPsi', v => engine.params.rearPsi = Math.max(50, Math.min(350, v)));
+      bindInput('inRearLsc', v => engine.params.rearLsc = v);
+      bindInput('inRearHsc', v => engine.params.rearHsc = v);
+      bindInput('inRearReb', v => engine.params.rearReb = v);
+
+      bindInput('inRiderMass', v => engine.params.riderMass = Math.max(35, Math.min(160, v)));
+      bindInput('inCgX', v => engine.params.riderCgX = v / 1000);
+      bindInput('inCgY', v => engine.params.riderCgY = v / 1000);
+
+      bindInput('inSpeed', v => engine.params.speed = v);
+      bindInput('inAmp', v => engine.terrain.amplitudeM = v / 1000);
+      bindInput('inWave', v => engine.terrain.wavelengthM = v);
+      bindInput('zoomSlider', v => { renderer.scale = v; renderer.render(); });
+
+      document.getElementById('chkVectors').addEventListener('change', (e) => {
+        renderer.showVectors = e.target.checked;
+        renderer.render();
+      });
+      document.getElementById('chkLinkage').addEventListener('change', (e) => {
+        renderer.showLinkage = e.target.checked;
+        renderer.render();
+      });
+
+      document.querySelectorAll('.terrain-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.terrain-btn').forEach(b => {
+            b.className = 'terrain-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+          });
+          btn.className = 'terrain-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-500 text-slate-950';
+          engine.terrain.type = btn.dataset.terrain;
+          engine.clearTelemetry();
+        });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.preset-btn').forEach(b => {
+            b.className = 'preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800';
+          });
+          btn.className = 'preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-white hover:bg-slate-700';
+          applyPreset(btn.dataset.preset);
+        });
+      });
+
+      bindClick('btnPlayPause', () => {
+        engine.running = !engine.running;
+        document.getElementById('playIcon').innerHTML = engine.running ? '&#9646;&#9646;' : '&#9654;';
+        document.getElementById('playText').textContent = engine.running ? 'Pause' : 'Resume';
+      });
+
+      bindClick('btnDropTest', () => {
+        engine.resetBike(0.60);
+        engine.running = true;
+        document.getElementById('playIcon').innerHTML = '&#9646;&#9646;';
+        document.getElementById('playText').textContent = 'Pause';
+      });
+
+      bindClick('btnClearTelemetry', () => {
+        engine.clearTelemetry();
+        charts.renderAll();
+      });
+
+      bindClick('btnResetBike', () => {
+        engine.resetBike(0);
+        engine.clearTelemetry();
+        renderer.render();
+        charts.renderAll();
+      });
+
+      const plotSelector = document.getElementById('plotSelector');
+      if (plotSelector) {
+        plotSelector.addEventListener('change', (e) => {
+          const val = e.target.value;
+          charts.activePlot = val;
+          const isDist = (val === 'posdist' || val === 'veldist' || val === 'strokedist');
+          document.getElementById('view-byb')?.classList.toggle('hidden', val !== 'byb');
+          document.getElementById('view-dist')?.classList.toggle('hidden', !isDist);
+          document.getElementById('view-dist')?.classList.toggle('flex', isDist);
+          document.getElementById('distDirToggleRow')?.classList.toggle('hidden', val === 'posdist');
+          document.getElementById('view-velpos')?.classList.toggle('hidden', val !== 'velpos');
+          document.getElementById('view-velpos')?.classList.toggle('flex', val === 'velpos');
+          document.getElementById('view-leverage')?.classList.toggle('hidden', val !== 'leverage');
+          document.getElementById('view-leverage')?.classList.toggle('flex', val === 'leverage');
+          resizeAllCanvases();
+        });
+      }
+
+      document.querySelectorAll('.byb-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.byb-type-btn').forEach(b => {
+            b.className = 'byb-type-btn py-1 rounded text-xs font-medium text-slate-400 hover:text-slate-200';
+          });
+          btn.className = 'byb-type-btn py-1 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          charts.bybChartType = btn.dataset.bybtype;
+          charts.renderAll();
+        });
+      });
+
+      document.querySelectorAll('.byb-size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.byb-size-btn').forEach(b => {
+            b.className = 'byb-size-btn py-1 rounded text-[11px] font-medium text-slate-400 hover:text-slate-200';
+          });
+          btn.className = 'byb-size-btn py-1 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          charts.bybPointSize = parseFloat(btn.dataset.bybsize);
+          charts.renderAll();
+        });
+      });
+
+      bindClick('btnResetBybEvents', () => {
+        engine.bybAnalyzer.reset();
+        charts.renderAll();
+      });
+
+      bindClick('btnDistDirReb', () => {
+        charts.distDir = 'reb';
+        document.getElementById('btnDistDirReb').className = 'py-1 rounded text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        document.getElementById('btnDistDirComp').className = 'py-1 rounded text-[11px] font-medium text-slate-400 hover:text-slate-200';
+        charts.renderAll();
+      });
+
+      bindClick('btnDistDirComp', () => {
+        charts.distDir = 'comp';
+        document.getElementById('btnDistDirComp').className = 'py-1 rounded text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+        document.getElementById('btnDistDirReb').className = 'py-1 rounded text-[11px] font-medium text-slate-400 hover:text-slate-200';
+        charts.renderAll();
+      });
+
+      document.querySelectorAll('.dist-chart-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dist-chart-btn').forEach(b => {
+            b.className = 'dist-chart-btn py-1 rounded text-xs font-medium text-slate-400 hover:text-slate-200';
+          });
+          btn.className = 'dist-chart-btn py-1 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          charts.distChartType = btn.dataset.distchart;
+          charts.renderAll();
+        });
+      });
+
+      document.querySelectorAll('.dist-marker-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dist-marker-btn').forEach(b => {
+            b.className = 'dist-marker-btn py-1 rounded text-[11px] font-medium text-slate-400 hover:text-slate-200';
+          });
+          btn.className = 'dist-marker-btn py-1 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          charts.distMarkerMode = btn.dataset.distmarker;
+          charts.renderAll();
+        });
+      });
+
+      bindClick('btnResetDistSamples', () => {
+        engine.bybAnalyzer.reset();
+        charts.renderAll();
+      });
+
+      document.querySelectorAll('.velmode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.velmode-btn').forEach(b => {
+            b.className = 'velmode-btn px-3 py-1 rounded text-slate-400 hover:bg-slate-800';
+          });
+          btn.className = 'velmode-btn px-3 py-1 rounded bg-slate-700 text-white font-semibold';
+          charts.velMode = btn.dataset.velmode;
+          charts.renderAll();
+        });
+      });
+    }
+
+    let lastFrameTime = null;
+    let accumulator = 0;
+    let displaySampleTimer = 0;
+
+    function animateLoop(timestamp) {
+      if (lastFrameTime === null) lastFrameTime = timestamp;
+      const frameDt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+      lastFrameTime = timestamp;
+
+      if (engine.running) {
+        const fixedDt = 0.001; // 1000 Hz physics solver step
+        accumulator += frameDt;
+        let subSteps = 0;
+        while (accumulator >= fixedDt && subSteps < 60) {
+          engine.step(fixedDt);
+          accumulator -= fixedDt;
+          subSteps++;
+        }
+
+        displaySampleTimer += frameDt;
+        if (displaySampleTimer >= 0.016) {
+          engine.recordDisplaySample();
+          displaySampleTimer = 0;
+        }
+      }
+
+      updateHUD();
+      renderer.render();
+      charts.renderAll();
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.addEventListener('resize', resizeAllCanvases);
+
+    window.onload = function () {
+      engine = new BikePhysicsEngine();
+      renderer = new BikeCanvasRenderer(document.getElementById('simCanvas'), engine);
+      charts = new TelemetryCharts(engine);
+
+      bindUIEvents();
+      syncStaticReadouts();
+      resizeAllCanvases();
+      updateHUD();
+
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+</body>
+</html>
